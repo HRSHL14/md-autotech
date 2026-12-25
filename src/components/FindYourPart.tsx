@@ -25,7 +25,7 @@ export default function FindYourPart({ setActiveTab, onSelectProduct }: FindYour
       partNo: 'MD2031',
       category: 'Rear Shock Absorber',
       vehicleModel: 'HERO PASSION',
-      imageUrl: '/md-auto-images/md2031-hr-passion-plated.png',
+      imageUrl: '/md-auto-images/md2031-hr-passion-plated.webp',
     },
     {
       id: 'md1002',
@@ -34,7 +34,7 @@ export default function FindYourPart({ setActiveTab, onSelectProduct }: FindYour
       partNo: 'MD1002',
       category: 'Rear Shock Absorber',
       vehicleModel: 'HONDA SHINE',
-      imageUrl: '/md-auto-images/md1002-honda-shine-red.png',
+      imageUrl: '/md-auto-images/md1002-honda-shine-red.webp',
     },
     {
       id: 'md3004',
@@ -43,7 +43,7 @@ export default function FindYourPart({ setActiveTab, onSelectProduct }: FindYour
       partNo: 'MD3004',
       category: 'Rear Shock Absorber',
       vehicleModel: 'BAJAJ PLATINA / COMFORTEC',
-      imageUrl: '/md-auto-images/md3004-bajaj-comfortec.png',
+      imageUrl: '/md-auto-images/md3004-bajaj-comfortec.webp',
     },
     {
       id: 'md4003',
@@ -52,7 +52,7 @@ export default function FindYourPart({ setActiveTab, onSelectProduct }: FindYour
       partNo: 'MD4003',
       category: 'Rear Shock Absorber',
       vehicleModel: 'TVS STAR CITY+',
-      imageUrl: '/md-auto-images/md4003-tvs-star-city-plus.png',
+      imageUrl: '/md-auto-images/md4003-tvs-star-city-plus.webp',
     },
   ];
 

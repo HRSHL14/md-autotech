@@ -20,7 +20,7 @@ export default function B2BPartnersSection({ onOpenQuoteModal }: B2BPartnersSect
       mobileTag: 'DEALERS',
       title: 'SPARE PARTS DEALERS',
       subtitle: 'High-margin two-wheeler suspension spares for your dealership.',
-      image: '/b2b1.png',
+      image: '/b2b1.webp',
     },
     {
       icon: Building,
@@ -28,7 +28,7 @@ export default function B2BPartnersSection({ onOpenQuoteModal }: B2BPartnersSect
       mobileTag: 'DISTRIBUTORS',
       title: 'REGIONAL DISTRIBUTORS',
       subtitle: 'State territory supply rights & bulk container freight.',
-      image: '/b2b2.png',
+      image: '/b2b2.webp',
     },
     {
       icon: Truck,
@@ -36,7 +36,7 @@ export default function B2BPartnersSection({ onOpenQuoteModal }: B2BPartnersSect
       mobileTag: 'RETAILERS',
       title: 'AUTO PARTS RETAILERS',
       subtitle: 'Direct wholesale damper stock packaged for retail counters.',
-      image: '/b2b3.png',
+      image: '/b2b3.webp',
     },
     {
       icon: Wrench,

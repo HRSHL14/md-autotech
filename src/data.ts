@@ -29,7 +29,7 @@ function createB2BProduct(opts: {
     applicationType,
     description: `Part No. ${opts.partNo} — Precision-engineered rear damper assembly designed for ${opts.vehicleModel}. ${opts.springFinish}`,
     longDescription: `MD AutoTech ${opts.name} (Part No. ${opts.partNo}) is an industrial gas-hydraulic damper built for ${opts.vehicleModel}. Manufactured with micro-honed damper tubes, multi-lip fluid seals, and heavy-duty eyelet bushings suited for high-cycle commercial & daily commuting conditions.`,
-    imageUrl: `/md-auto-images/${opts.imageFile}`,
+    imageUrl: `/md-auto-images/${opts.imageFile.replace(/\.png$/i, '.webp')}`,
     springFinish: opts.springFinish,
     specs: [
       { label: 'Part Number', value: opts.partNo },
