@@ -37,7 +37,7 @@ const brandRows: BrandItem[][] = [
   ],
   [
     { name: 'Yamaha India', logo: '/logos/yamaha.svg', type: 'font-semibold tracking-tight' },
-    { name: 'MD AutoTech', logo: '/MD AUTOTECH (1).png', type: 'font-black tracking-tight', isMD: true },
+    { name: 'MD AutoTech', logo: '/logo-md-autotech.png', type: 'font-black tracking-tight', isMD: true },
     { name: 'Hero MotoCorp', logo: '/logos/hero.svg', type: 'font-bold tracking-tight' },
     { name: 'Honda Motorcycles', logo: '/logos/honda.svg', type: 'font-semibold tracking-tight' },
   ],
@@ -45,7 +45,7 @@ const brandRows: BrandItem[][] = [
     { name: 'Bajaj Auto', logo: '/logos/bajaj.svg', type: 'font-bold tracking-tight' },
     { name: 'TVS Motor', logo: '/logos/tvs.svg', type: 'font-bold tracking-tight' },
     { name: 'Yamaha India', logo: '/logos/yamaha.svg', type: 'font-semibold tracking-tight' },
-    { name: 'MD AutoTech', logo: '/MD AUTOTECH (1).png', type: 'font-black tracking-tight', isMD: true },
+    { name: 'MD AutoTech', logo: '/logo-md-autotech.png', type: 'font-black tracking-tight', isMD: true },
   ],
 ];
 

@@ -118,7 +118,7 @@ export default function Header({ activeTab, setActiveTab, onOpenQuoteModal, cart
             id="brand-logo"
           >
             <img
-              src="/MD AUTOTECH (1).png"
+              src="/logo-md-autotech.png"
               alt="MD AutoTech Automotive Suspension"
               className="h-12 sm:h-14 w-auto object-contain scale-110 sm:scale-[1.18] origin-left"
             />
@@ -128,10 +128,17 @@ export default function Header({ activeTab, setActiveTab, onOpenQuoteModal, cart
           <nav className="hidden lg:flex items-center gap-5 xl:gap-8 lg:absolute lg:left-1/2 lg:-translate-x-1/2" id="desktop-navigation">
             {navigations.map((item) => {
               const isActive = activeTab === item.id;
+              const href = item.id === 'home' ? '/' : `/${item.id}`;
               return (
-                <button
+                <a
                   key={item.id}
-                  onClick={() => setActiveTab(item.id)}
+                  href={href}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    setActiveTab(item.id);
+                  }}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`cursor-pointer px-1 py-1 text-sm xl:text-[15px] font-bold tracking-tight transition-colors border-b-2 ${
                     isActive
                       ? 'text-red-600 border-red-600'
@@ -140,7 +147,7 @@ export default function Header({ activeTab, setActiveTab, onOpenQuoteModal, cart
                   id={`nav-${item.id}`}
                 >
                   {item.label}
-                </button>
+                </a>
               );
             })}
           </nav>

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -13,23 +13,37 @@ import BrandLogoMarquee from './components/BrandLogoMarquee';
 import CorporateVisionMission from './components/CorporateVisionMission';
 import FindYourPart from './components/FindYourPart';
 import B2BPartnersSection from './components/B2BPartnersSection';
-import ProductCatalog from './components/ProductCatalog';
-import QualityAssurance from './components/QualityAssurance';
-import ManufacturingCapabilities from './components/ManufacturingCapabilities';
-import AboutUs from './components/AboutUs';
 import QuoteBuilder from './components/QuoteBuilder';
+import ErrorBoundary from './components/ErrorBoundary';
 import { PRODUCTS } from './data';
 import { Product, CartItem } from './types';
-import { X } from 'lucide-react';
+import { X, CheckCircle2 } from 'lucide-react';
+
+const ProductCatalog = lazy(() => import('./components/ProductCatalog'));
+const QualityAssurance = lazy(() => import('./components/QualityAssurance'));
+const AboutUs = lazy(() => import('./components/AboutUs'));
 
 const CART_STORAGE_KEY = 'md_autotech_cart_v2';
 const LEGACY_CART_STORAGE_KEY = 'md_autotech_cart_v1';
 
+const VALID_TABS = new Set(['home', 'products', 'quality', 'about']);
+
+function getTabFromLocation(): string {
+  if (typeof window === 'undefined') return 'home';
+  const pathTab = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (VALID_TABS.has(pathTab)) return pathTab;
+  const hashTab = window.location.hash.replace(/^#/, '').toLowerCase();
+  if (VALID_TABS.has(hashTab)) return hashTab;
+  return 'home';
+}
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState<string>('home');
+  const [activeTab, setActiveTab] = useState<string>(() => getTabFromLocation());
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [quoteModalProduct, setQuoteModalProduct] = useState<string>('');
   const [quoteModalBusinessType, setQuoteModalBusinessType] = useState<string>('Dealer');
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   // User cache: Cart initialized from localStorage (empty by default)
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
@@ -56,6 +70,17 @@ export default function App() {
     }
   }, [cartItems]);
 
+  // Update browser tab title per page
+  useEffect(() => {
+    const titles: Record<string, string> = {
+      home: 'MD AutoTech | Two-Wheeler Suspension Manufacturer',
+      products: 'Products | MD AutoTech',
+      quality: 'Quality | MD AutoTech',
+      about: 'About Us | MD AutoTech',
+    };
+    document.title = titles[activeTab] || titles.home;
+  }, [activeTab]);
+
   // Anti-scroll: Prevent body background scrolling when quotation popup is open
   useEffect(() => {
     if (quoteModalOpen) {
@@ -68,22 +93,23 @@ export default function App() {
     };
   }, [quoteModalOpen]);
 
-  // Handle mobile hardware back button and browser history
+  // Handle browser back/forward navigation with real URL paths
   useEffect(() => {
-    if (!window.history.state) {
-      window.history.replaceState({ tab: 'home' }, '', '#home');
+    const initialTab = getTabFromLocation();
+    const initialPath = initialTab === 'home' ? '/' : `/${initialTab}`;
+    if (window.location.pathname !== initialPath || window.location.hash) {
+      window.history.replaceState({ tab: initialTab }, '', initialPath);
     }
 
-    const handlePopState = () => {
+    const handlePopState = (e: PopStateEvent) => {
       if (quoteModalOpen) {
         setQuoteModalOpen(false);
         return;
       }
-      
-      setActiveTab('home');
-      window.scrollTo(0, 0);
-      document.documentElement.scrollTop = 0;
-      document.body.scrollTop = 0;
+
+      const nextTab = e.state?.tab && VALID_TABS.has(e.state.tab) ? e.state.tab : getTabFromLocation();
+      setActiveTab(nextTab);
+      window.scrollTo({ top: 0, behavior: 'auto' });
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -101,9 +127,11 @@ export default function App() {
   }, [quoteModalOpen]);
 
   const handleTabChange = (tab: string) => {
-    if (tab !== activeTab) {
-      window.history.pushState({ tab }, '', `#${tab}`);
-      setActiveTab(tab);
+    const targetTab = VALID_TABS.has(tab) ? tab : 'home';
+    const targetPath = targetTab === 'home' ? '/' : `/${targetTab}`;
+    if (targetTab !== activeTab || window.location.pathname !== targetPath) {
+      window.history.pushState({ tab: targetTab }, '', targetPath);
+      setActiveTab(targetTab);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -121,6 +149,11 @@ export default function App() {
       }
       return [...prev, { productId, quantity }];
     });
+
+    const prod = PRODUCTS.find((p) => p.id === productId);
+    setToastMessage(`Added ${quantity} pcs${prod ? ` · ${prod.partNo}` : ''} to quote cart`);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToastMessage(null), 2400);
   };
 
   const handleClearCart = () => {
@@ -158,6 +191,7 @@ export default function App() {
 
       {/* 2. Main Content Container */}
       <main className="flex-grow w-full">
+        <ErrorBoundary>
         
         {/* TAB 1: HOME (B2B Landing & Manufacturer Portfolio) */}
         {activeTab === 'home' && (
@@ -198,18 +232,22 @@ export default function App() {
         {/* TAB 2: PRODUCTS CATALOGUE */}
         {activeTab === 'products' && (
           <div className="max-w-[1440px] mx-auto px-2 sm:px-6 lg:px-8 pt-16 sm:pt-20 pb-8">
-            <ProductCatalog
-              onOpenQuoteModal={(prodName) => handleOpenQuoteModal(prodName)}
-              onAddToCart={handleAddToCart}
-              cartItems={cartItems}
-            />
+            <Suspense fallback={<div className="min-h-[60svh]" />}>
+              <ProductCatalog
+                onOpenQuoteModal={(prodName) => handleOpenQuoteModal(prodName)}
+                onAddToCart={handleAddToCart}
+                cartItems={cartItems}
+              />
+            </Suspense>
           </div>
         )}
 
         {/* TAB 4: QUALITY ASSURANCE */}
         {activeTab === 'quality' && (
           <div className="max-w-[1440px] mx-auto px-4 sm:px-8 pt-16 sm:pt-20 pb-8">
-            <QualityAssurance />
+            <Suspense fallback={<div className="min-h-[60svh]" />}>
+              <QualityAssurance />
+            </Suspense>
           </div>
         )}
 
@@ -218,11 +256,27 @@ export default function App() {
         {/* TAB 6: ABOUT US */}
         {activeTab === 'about' && (
           <div className="max-w-[1440px] mx-auto px-4 sm:px-8 pt-16 sm:pt-20 pb-8">
-            <AboutUs />
+            <Suspense fallback={<div className="min-h-[60svh]" />}>
+              <AboutUs />
+            </Suspense>
           </div>
         )}
 
+        </ErrorBoundary>
       </main>
+
+      {/* Subtle Cart Feedback Toast */}
+      {toastMessage && createPortal(
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[110] bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-xl border border-slate-700 text-xs font-semibold flex items-center gap-2 pointer-events-none"
+        >
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <span>{toastMessage}</span>
+        </div>,
+        document.body
+      )}
 
       {/* 3. Global Wholesale Quote Modal - Does NOT close on clicking empty space, only on close button or discard */}
       {quoteModalOpen && createPortal(
@@ -230,6 +284,9 @@ export default function App() {
           className="fixed inset-0 z-[100] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 select-none cursor-default"
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Wholesale Quote"
             className="bg-white border border-slate-200 max-w-2xl w-full rounded-2xl p-5 sm:p-6 shadow-2xl relative cursor-default select-text max-h-[92vh] flex flex-col overflow-hidden"
           >
             {/* Close Button */}

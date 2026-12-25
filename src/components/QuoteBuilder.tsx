@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 
 const CONTACT_STORAGE_KEY = 'md_autotech_contact_v1';
+const QUOTE_HISTORY_KEY = 'md_autotech_rfq_history_v1';
 
 interface SavedContact {
   customerName?: string;
@@ -170,6 +171,49 @@ export default function QuoteBuilder({
     e.preventDefault();
     if (items.length === 0) return;
     if (!customerName || !phone) return;
+
+    const record = {
+      id: `RFQ-${Date.now()}`,
+      createdAt: new Date().toISOString(),
+      customerName,
+      companyName,
+      phone,
+      email,
+      city,
+      message,
+      totalUnits,
+      items: items.map((it) => {
+        const prod = PRODUCTS.find((p) => p.id === it.productId);
+        return {
+          productId: it.productId,
+          partNo: prod?.partNo || '',
+          name: prod?.name || '',
+          quantity: it.quantity,
+        };
+      }),
+    };
+
+    // Persist locally so submitted quote records are never lost
+    try {
+      const existing = JSON.parse(localStorage.getItem(QUOTE_HISTORY_KEY) || '[]');
+      const next = Array.isArray(existing) ? [record, ...existing].slice(0, 20) : [record];
+      localStorage.setItem(QUOTE_HISTORY_KEY, JSON.stringify(next));
+    } catch {
+      // ignore storage errors
+    }
+
+    // Optional webhook/API endpoint (set VITE_QUOTE_WEBHOOK_URL in .env)
+    const webhookUrl = import.meta.env?.VITE_QUOTE_WEBHOOK_URL as string | undefined;
+    if (webhookUrl) {
+      fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(record),
+      }).catch(() => {
+        // User still has WhatsApp & Gmail buttons on confirmation screen
+      });
+    }
+
     setSubmitted(true);
     if (onSuccessSubmitted) onSuccessSubmitted();
   };
@@ -320,10 +364,18 @@ ${itemsList}
             </div>
 
             {items.length === 0 ? (
-              <div className="py-6 px-4 bg-slate-50 border border-slate-200 rounded-xl text-center space-y-1">
+              <div className="py-5 px-4 bg-slate-50 border border-slate-200 rounded-xl text-center space-y-2">
                 <p className="text-sm font-semibold text-slate-800">No products added</p>
                 <p className="text-xs text-slate-600">
-                  Use <strong className="text-slate-800">Add product</strong> below or add items from the catalogue.
+                  Use <strong className="text-slate-800">Add product</strong> below, add items from the catalogue, or{' '}
+                  <a
+                    href="https://wa.me/917030727770?text=Hello%20MD%20AutoTech%2C%20I%20would%20like%20to%20request%20a%20wholesale%20quote."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-emerald-700 font-semibold underline hover:text-emerald-800"
+                  >
+                    chat on WhatsApp
+                  </a>.
                 </p>
               </div>
             ) : (

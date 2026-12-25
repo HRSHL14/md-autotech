@@ -49,7 +49,7 @@ export default function Footer({ activeTab = 'home', setActiveTab, onOpenQuoteMo
               >
                 <div className="p-3 sm:p-4 bg-white rounded-2xl border border-slate-200 shadow-sm w-full flex items-center justify-center">
                   <img
-                    src="/MD AUTOTECH (1).png"
+                    src="/logo-md-autotech.png"
                     alt="MD AutoTech Automotive Suspension"
                     className="h-12 sm:h-14 md:h-20 w-auto object-contain scale-150"
                   />
@@ -197,18 +197,23 @@ export default function Footer({ activeTab = 'home', setActiveTab, onOpenQuoteMo
 
         </div>
 
-        {/* Quick Links Navigation Bar matching header style with active red underline */}
+        {/* Quick Links Navigation Bar */}
         <div className="pt-8 border-t border-[#263448] flex flex-col items-center gap-4">
-          <nav className="flex flex-wrap items-center justify-center gap-6 sm:gap-12">
+          <nav className="flex flex-wrap items-center justify-center gap-6 sm:gap-10">
             {quickLinks.map((link) => {
               const isActive = activeTab === link.id;
+              const href = link.id === 'home' ? '/' : `/${link.id}`;
               return (
-                <button
+                <a
                   key={link.id}
-                  onClick={() => {
+                  href={href}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
                     setActiveTab(link.id);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`relative pb-2.5 text-xs sm:text-sm font-heading font-extrabold tracking-widest transition-colors group cursor-pointer ${
                     isActive ? 'text-red-500 font-black' : 'text-[#F5F7FA] hover:text-red-400'
                   }`}
@@ -219,9 +224,16 @@ export default function Footer({ activeTab = 'home', setActiveTab, onOpenQuoteMo
                       isActive ? 'w-full' : 'w-0 group-hover:w-full'
                     }`}
                   />
-                </button>
+                </a>
               );
             })}
+            <a
+              href="/MD-AutoTech-Brochure.pdf"
+              download="MD-AutoTech-Brochure.pdf"
+              className="relative pb-2.5 text-xs sm:text-sm font-heading font-semibold text-red-400 hover:text-white transition-colors cursor-pointer"
+            >
+              Download Brochure (PDF)
+            </a>
           </nav>
         </div>
 
