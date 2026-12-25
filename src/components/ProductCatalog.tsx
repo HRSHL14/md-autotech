@@ -63,15 +63,10 @@ export default function ProductCatalog({ onOpenQuoteModal, onAddToCart, cartItem
         
         {/* 1. Page Header */}
         <ScrollReveal direction="up" delay={0}>
-          <div className="border-b border-slate-200 pb-3 flex flex-col sm:flex-row sm:items-end justify-between gap-2.5">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 font-heading">
-                Suspension Products &amp; Applications
-              </h1>
-              <p className="text-xs text-slate-600 font-medium mt-0.5">
-                MOQ 50 pcs / item · GST billing · Pan-India dispatch
-              </p>
-            </div>
+          <div className="border-b border-slate-200 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 font-heading">
+              Suspension Products &amp; Applications
+            </h1>
             <a
               href="/MD-AutoTech-Brochure.pdf"
               download="MD-AutoTech-Brochure.pdf"
