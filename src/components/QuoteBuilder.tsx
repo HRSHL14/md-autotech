@@ -3,14 +3,47 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { PRODUCTS } from '../data';
 import { CartItem } from '../types';
-import { CheckCircle2, ArrowRight, Mail, Plus, Trash2, Minus, MessageSquare } from 'lucide-react';
+import {
+  CheckCircle2,
+  ArrowRight,
+  Mail,
+  Plus,
+  Trash2,
+  Minus,
+  MessageSquare,
+  Search,
+  ChevronDown,
+  ChevronUp,
+  X,
+} from 'lucide-react';
+
+const CONTACT_STORAGE_KEY = 'md_autotech_contact_v1';
+
+interface SavedContact {
+  customerName?: string;
+  companyName?: string;
+  phone?: string;
+  email?: string;
+  city?: string;
+}
+
+const loadSavedContact = (): SavedContact => {
+  try {
+    const raw = localStorage.getItem(CONTACT_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') return parsed;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return {};
+};
 
 interface QuoteBuilderProps {
-  initialProductName?: string;
-  initialBusinessType?: string;
   cartItems?: CartItem[];
   onUpdateCart?: (items: CartItem[]) => void;
   onClearCart?: () => void;
@@ -18,45 +51,46 @@ interface QuoteBuilderProps {
   onSuccessSubmitted?: () => void;
 }
 
-const findProduct = (nameOrPartNoOrId?: string) => {
-  if (!nameOrPartNoOrId) return PRODUCTS[0];
-  return (
-    PRODUCTS.find(
-      (p) =>
-        p.id === nameOrPartNoOrId ||
-        p.name === nameOrPartNoOrId ||
-        p.partNo === nameOrPartNoOrId
-    ) || PRODUCTS[0]
-  );
-};
-
 export default function QuoteBuilder({
-  initialProductName = '',
-  initialBusinessType = 'Dealer',
   cartItems,
   onUpdateCart,
   onClearCart,
   onCloseModal,
   onSuccessSubmitted,
 }: QuoteBuilderProps) {
-  // If cartItems is passed, use it, otherwise empty list
-  const [items, setItems] = useState<CartItem[]>(() => {
-    if (cartItems) {
-      return cartItems;
-    }
-    return [];
-  });
+  // Always start from cartItems (empty by default)
+  const [items, setItems] = useState<CartItem[]>(() => cartItems ?? []);
 
-  const [businessType, setBusinessType] = useState<string>(initialBusinessType || 'Dealer');
+  const [savedContact] = useState<SavedContact>(() => loadSavedContact());
 
-  const [customerName, setCustomerName] = useState('');
-  const [companyName, setCompanyName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
-  const [city, setCity] = useState('');
+  const [customerName, setCustomerName] = useState(savedContact.customerName || '');
+  const [companyName, setCompanyName] = useState(savedContact.companyName || '');
+  const [phone, setPhone] = useState((savedContact.phone || '').replace(/\D/g, '').slice(0, 10));
+  const [email, setEmail] = useState(savedContact.email || '');
+  const [city, setCity] = useState(savedContact.city || '');
   const [message, setMessage] = useState('');
 
+  const [showOptionalDetails, setShowOptionalDetails] = useState(false);
+  const [showProductPicker, setShowProductPicker] = useState(false);
+  const [pickerSearch, setPickerSearch] = useState('');
+
   const [submitted, setSubmitted] = useState(false);
+
+  // Save contact details in localStorage so repeat dealers don't re-type
+  useEffect(() => {
+    try {
+      const payload: SavedContact = {
+        customerName,
+        companyName,
+        phone,
+        email,
+        city,
+      };
+      localStorage.setItem(CONTACT_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // ignore storage errors
+    }
+  }, [customerName, companyName, phone, email, city]);
 
   // Sync if cartItems from App changes externally
   useEffect(() => {
@@ -65,48 +99,59 @@ export default function QuoteBuilder({
     }
   }, [cartItems]);
 
-  // Sync if initialBusinessType changes
-  useEffect(() => {
-    if (initialBusinessType) {
-      setBusinessType(initialBusinessType);
-    }
-  }, [initialBusinessType]);
-
   const updateItemsAndCart = (newItems: CartItem[]) => {
     setItems(newItems);
     if (onUpdateCart) onUpdateCart(newItems);
   };
 
-  const handleAddProduct = () => {
-    const unselected = PRODUCTS.find((p) => !items.some((it) => it.productId === p.id)) || PRODUCTS[0];
-    const newItems = [...items, { productId: unselected.id, quantity: 50 }];
-    updateItemsAndCart(newItems);
+  const handleSelectProductToAdd = (productId: string) => {
+    const existingIdx = items.findIndex((it) => it.productId === productId);
+    if (existingIdx >= 0) {
+      handleIncrementQty(existingIdx);
+    } else {
+      updateItemsAndCart([...items, { productId, quantity: 50 }]);
+    }
+    setShowProductPicker(false);
+    setPickerSearch('');
   };
 
-  const handleRemoveProduct = (productId: string) => {
-    const newItems = items.filter((it) => it.productId !== productId);
-    updateItemsAndCart(newItems);
+  const availableProductsToAdd = useMemo(() => {
+    const addedIds = new Set(items.map((it) => it.productId));
+    const q = pickerSearch.trim().toLowerCase();
+    return PRODUCTS.filter((p) => {
+      if (addedIds.has(p.id)) return false;
+      if (!q) return true;
+      return (
+        p.partNo.toLowerCase().includes(q) ||
+        p.name.toLowerCase().includes(q) ||
+        p.brand.toLowerCase().includes(q) ||
+        p.vehicleModel.toLowerCase().includes(q)
+      );
+    });
+  }, [items, pickerSearch]);
+
+  const handleRemoveProduct = (index: number) => {
+    updateItemsAndCart(items.filter((_, idx) => idx !== index));
   };
 
-  const handleProductChange = (oldProductId: string, newProductId: string) => {
-    const newItems = items.map((it) =>
-      it.productId === oldProductId ? { ...it, productId: newProductId } : it
+  const handleProductChange = (index: number, newProductId: string) => {
+    updateItemsAndCart(
+      items.map((it, idx) => (idx === index ? { ...it, productId: newProductId } : it))
     );
-    updateItemsAndCart(newItems);
   };
 
-  const handleIncrementQty = (productId: string) => {
-    const newItems = items.map((it) =>
-      it.productId === productId ? { ...it, quantity: it.quantity + 50 } : it
+  const handleIncrementQty = (index: number) => {
+    updateItemsAndCart(
+      items.map((it, idx) => (idx === index ? { ...it, quantity: it.quantity + 50 } : it))
     );
-    updateItemsAndCart(newItems);
   };
 
-  const handleDecrementQty = (productId: string) => {
-    const newItems = items.map((it) =>
-      it.productId === productId ? { ...it, quantity: Math.max(50, it.quantity - 50) } : it
+  const handleDecrementQty = (index: number) => {
+    updateItemsAndCart(
+      items.map((it, idx) =>
+        idx === index ? { ...it, quantity: Math.max(50, it.quantity - 50) } : it
+      )
     );
-    updateItemsAndCart(newItems);
   };
 
   const totalUnits = items.reduce((sum, it) => sum + it.quantity, 0);
@@ -114,12 +159,9 @@ export default function QuoteBuilder({
   const handleDiscard = () => {
     if (onClearCart) onClearCart();
     setItems([]);
-    setCustomerName('');
-    setCompanyName('');
-    setPhone('');
-    setEmail('');
-    setCity('');
     setMessage('');
+    setShowProductPicker(false);
+    setPickerSearch('');
     setSubmitted(false);
     if (onCloseModal) onCloseModal();
   };
@@ -145,7 +187,7 @@ export default function QuoteBuilder({
   const triggerGmailInvoice = () => {
     const itemsList = formatItemsListText();
     const subject = `RFQ Wholesale Proforma Invoice — ${items.length} Product${items.length > 1 ? 's' : ''} (${totalUnits} Units Total)`;
-    const body = `Hello MD AutoTech Sales Desk,\n\nPlease email a formal Proforma Invoice and wholesale quotation for the following:\n\n${itemsList}\n\nTotal Order Volume: ${totalUnits} units (Multiples of 50)\nBusiness Category: ${businessType}\nContact Person: ${customerName || 'N/A'}\nBusiness Name: ${companyName || 'N/A'}\nPhone / WhatsApp: ${phone || 'N/A'}\nEmail: ${email || 'N/A'}\nDelivery Location: ${city || 'N/A'}\nSpecial Requirements: ${message || 'N/A'}`;
+    const body = `Hello MD AutoTech Sales Desk,\n\nPlease email a formal Proforma Invoice and wholesale quotation for the following:\n\n${itemsList}\n\nTotal Order Volume: ${totalUnits} units (Multiples of 50)\nContact Person: ${customerName || 'N/A'}\nBusiness Name: ${companyName || 'N/A'}\nPhone / WhatsApp: ${phone || 'N/A'}\nEmail: ${email || 'N/A'}\nDelivery Location: ${city || 'N/A'}\nSpecial Requirements: ${message || 'N/A'}`;
 
     const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=contact@mdautotech.com&su=${encodeURIComponent(
       subject
@@ -161,7 +203,6 @@ export default function QuoteBuilder({
 ${itemsList}
 
 - Total Quantity: ${totalUnits} units (Multiples of 50)
-- Business Category: ${businessType}
 - Name: ${customerName || 'N/A'}
 - Business Name: ${companyName || 'N/A'}
 - Phone / WhatsApp: ${phone || 'N/A'}
@@ -173,132 +214,130 @@ ${itemsList}
   };
 
   return (
-    <div className="w-full bg-white select-text" id="quick-quote-form">
-      {/* Space-Saving Section Header */}
-      <div className="border-b border-slate-200 pb-2 mb-2 flex items-center justify-between pr-20 sm:pr-24">
-        <div className="flex items-center gap-2">
-          <span className="text-[10px] font-mono font-bold text-red-600 uppercase tracking-widest bg-red-50 border border-red-200 px-2 py-0.5 rounded">
-            ✦ WHOLESALE QUOTE CART
+    <div className="w-full bg-white select-text font-sans" id="quick-quote-form">
+      {/* Header */}
+      <div className="border-b border-slate-200 pb-3 mb-4 pr-10 flex items-baseline justify-between gap-3">
+        <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+          Wholesale Quote
+        </h2>
+        {!submitted && items.length > 0 && (
+          <span className="text-xs font-medium text-slate-600 tabular-nums">
+            {items.length} {items.length === 1 ? 'item' : 'items'} ·{' '}
+            <strong className="text-slate-900 font-semibold">{totalUnits} pcs</strong>
           </span>
-          <span className="text-[10px] font-mono font-bold text-slate-500 hidden sm:inline">
-            MOQ: 50 units/item
-          </span>
-        </div>
+        )}
       </div>
 
       {submitted ? (
-        <div className="bg-slate-50 border border-slate-200 p-3 sm:p-5 text-center rounded-2xl max-w-lg mx-auto space-y-2.5 shadow-sm">
-          <div className="w-10 h-10 bg-red-600 text-white font-bold text-base flex items-center justify-center rounded-full mx-auto shadow-md">
+        <div className="py-4 px-2 sm:px-4 text-center max-w-lg mx-auto space-y-4">
+          <div className="w-10 h-10 bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center rounded-full mx-auto">
             <CheckCircle2 className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-sm sm:text-base font-black uppercase text-slate-900 font-heading">
-              Quote Request Received
-            </h2>
-            <p className="text-slate-600 text-[11px] sm:text-xs leading-relaxed font-sans mt-0.5">
-              Thank you, <strong className="text-slate-900">{customerName}</strong>. Your quotation request for{' '}
-              <strong className="text-slate-900">
-                {totalUnits} units across {items.length} product{items.length > 1 ? 's' : ''}
+            <h3 className="text-base font-bold text-slate-900">
+              Quote request received
+            </h3>
+            <p className="text-slate-600 text-xs sm:text-sm leading-relaxed mt-1">
+              Thank you, <strong className="text-slate-900">{customerName}</strong>. We have logged your request for{' '}
+              <strong className="text-slate-900 tabular-nums">
+                {totalUnits} pcs across {items.length} {items.length === 1 ? 'product' : 'products'}
               </strong>{' '}
-              has been recorded.
+              and will contact you on <strong className="text-slate-900 tabular-nums">{phone}</strong>.
             </p>
           </div>
 
-          {/* Items breakdown list */}
-          <div className="text-left bg-white border border-slate-200 rounded-xl p-2.5 max-h-36 overflow-y-auto divide-y divide-slate-100 text-[11px]">
+          {/* Clean order summary */}
+          <div className="text-left bg-white border border-slate-200 rounded-xl max-h-40 overflow-y-auto divide-y divide-slate-100 text-xs">
             {items.map((item, idx) => {
               const prod = PRODUCTS.find((p) => p.id === item.productId);
               if (!prod) return null;
               return (
-                <div key={idx} className="py-1.5 flex items-center justify-between gap-2">
-                  <span className="font-bold text-slate-900 truncate">
-                    {prod.partNo} — {prod.name}
-                  </span>
-                  <span className="shrink-0 font-mono font-bold text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.2 rounded text-[10px]">
-                    {item.quantity} units
+                <div key={idx} className="px-3 py-2 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="font-semibold text-slate-900 truncate block">{prod.name}</span>
+                    <span className="text-[11px] text-slate-500">{prod.partNo} · {prod.brand}</span>
+                  </div>
+                  <span className="shrink-0 font-semibold text-slate-800 tabular-nums">
+                    {item.quantity} pcs
                   </span>
                 </div>
               );
             })}
-            <div className="pt-1.5 flex items-center justify-between font-mono font-bold text-xs text-slate-900">
-              <span>TOTAL ORDER UNITS:</span>
-              <span className="text-red-600 font-extrabold">{totalUnits} Units</span>
+            <div className="px-3 py-2.5 bg-slate-50 flex items-center justify-between font-semibold text-slate-900 tabular-nums">
+              <span>Total quantity</span>
+              <span>{totalUnits} pcs</span>
             </div>
           </div>
 
-          <p className="text-[10px] text-slate-500 font-sans">
-            Our wholesale desk will reach out on <strong className="text-slate-800 font-mono">{phone}</strong> with tiered rates and dispatch timelines.
-          </p>
-
-          <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-center gap-2">
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-2">
             <button
               type="button"
               onClick={triggerWhatsAppQuotation}
-              className="cursor-pointer px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 rounded-xl transition-all shadow-sm"
+              className="cursor-pointer px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 rounded-lg transition-colors"
             >
-              <MessageSquare className="w-3.5 h-3.5 text-white" />
+              <MessageSquare className="w-3.5 h-3.5" />
               <span>Send on WhatsApp</span>
             </button>
 
             <button
               type="button"
               onClick={triggerGmailInvoice}
-              className="cursor-pointer px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 rounded-xl transition-all shadow-sm"
+              className="cursor-pointer px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs flex items-center justify-center gap-1.5 rounded-lg transition-colors"
               title="Open and compose in Gmail"
             >
-              <Mail className="w-3.5 h-3.5 text-white" />
+              <Mail className="w-3.5 h-3.5" />
               <span>Email via Gmail</span>
             </button>
 
             <button
               type="button"
               onClick={() => setSubmitted(false)}
-              className="cursor-pointer px-3 py-2 border border-slate-300 text-slate-700 font-bold text-xs uppercase tracking-wider rounded-xl hover:border-slate-400 hover:bg-white transition-colors"
+              className="cursor-pointer px-3.5 py-2 border border-slate-300 text-slate-700 hover:text-slate-900 hover:bg-slate-50 font-semibold text-xs rounded-lg transition-colors"
             >
-              Submit Another Request
+              Edit request
             </button>
 
             <button
               type="button"
               onClick={handleDiscard}
-              className="cursor-pointer px-3 py-2 border border-red-200 text-red-600 hover:bg-red-50 font-bold text-xs uppercase tracking-wider rounded-xl transition-colors flex items-center gap-1"
-              title="Discard quote and close"
+              className="cursor-pointer px-3.5 py-2 border border-slate-200 text-slate-600 hover:text-red-600 hover:bg-red-50 hover:border-red-200 font-semibold text-xs rounded-lg transition-colors"
             >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>Discard</span>
+              Discard
             </button>
           </div>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-2 bg-white">
-          {/* STEP 1. PRODUCTS & QUANTITY (COMPACT SPACE-SAVING CONTAINER) */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono font-bold text-slate-700 uppercase">
-                1. Select Products &amp; Quantities (Multiples of 50):
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* 1. Order Items Sheet */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-slate-800">
+                Products
+              </span>
+              <span className="text-[11px] text-slate-500">
+                Quantities in multiples of 50 pcs
               </span>
             </div>
 
-            {/* List of Products (Scrollable if many, compact per item) */}
-            <div className="space-y-1.5 max-h-[170px] sm:max-h-[195px] overflow-y-auto pr-1">
-              {items.length === 0 ? (
-                <div className="py-4 px-3 bg-slate-50 border border-dashed border-slate-300 rounded-xl text-center space-y-1">
-                  <p className="text-xs text-slate-700 font-bold font-sans">Quotation cart is currently empty</p>
-                  <p className="text-[11px] text-slate-500 font-sans">
-                    Click &quot;+ Add Product&quot; below or click &quot;+ Cart&quot; on products in the catalogue.
-                  </p>
-                </div>
-              ) : (
-                items.map((item, index) => {
+            {items.length === 0 ? (
+              <div className="py-6 px-4 bg-slate-50 border border-slate-200 rounded-xl text-center space-y-1">
+                <p className="text-sm font-semibold text-slate-800">No products added</p>
+                <p className="text-xs text-slate-600">
+                  Use <strong className="text-slate-800">Add product</strong> below or add items from the catalogue.
+                </p>
+              </div>
+            ) : (
+              <div className="border border-slate-200 rounded-xl divide-y divide-slate-200 max-h-[196px] overflow-y-auto bg-white">
+                {items.map((item, index) => {
                   const prodObj = PRODUCTS.find((p) => p.id === item.productId) || PRODUCTS[0];
                   return (
                     <div
                       key={`${item.productId}-${index}`}
-                      className="p-1.5 sm:p-2 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between gap-2 shadow-2xs hover:border-slate-300 transition-colors"
+                      className="px-3 py-2.5 flex items-center justify-between gap-3"
                     >
-                      {/* Left: Product Thumbnail & Dropdown */}
-                      <div className="flex items-center gap-2 flex-1 min-w-0">
-                        <div className="w-8 h-8 sm:w-9 sm:h-9 bg-white border border-slate-200 rounded-lg p-0.5 flex items-center justify-center shrink-0 shadow-inner overflow-hidden">
+                      {/* Thumbnail + Info */}
+                      <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                        <div className="w-9 h-9 bg-slate-50 border border-slate-200 rounded-lg p-0.5 flex items-center justify-center shrink-0 overflow-hidden">
                           <img
                             src={prodObj.imageUrl}
                             alt={prodObj.name}
@@ -309,43 +348,45 @@ ${itemsList}
                         <div className="flex-1 min-w-0">
                           <select
                             value={item.productId}
-                            onChange={(e) => handleProductChange(item.productId, e.target.value)}
-                            className="w-full py-1 px-1.5 bg-white border border-slate-300 rounded-md text-[11px] sm:text-xs font-semibold text-slate-900 focus:outline-none focus:border-red-600 cursor-pointer truncate shadow-2xs"
+                            onChange={(e) => handleProductChange(index, e.target.value)}
+                            className="w-full py-1 px-1.5 -ml-1.5 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent focus:border-slate-300 rounded-md text-xs sm:text-[13px] font-semibold text-slate-900 focus:outline-none cursor-pointer truncate"
                           >
                             {PRODUCTS.map((p) => (
                               <option key={p.id} value={p.id}>
-                                [{p.brand}] {p.partNo} — {p.name} ({p.vehicleModel})
+                                {p.partNo} — {p.name} ({p.brand})
                               </option>
                             ))}
                           </select>
+                          <span className="text-[11px] text-slate-500 block truncate">
+                            {prodObj.brand} · {prodObj.vehicleModel}
+                          </span>
                         </div>
                       </div>
 
-                      {/* Right: Stepper [- 50 +] and Delete */}
+                      {/* Quantity Stepper + Remove */}
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <div className="flex items-center bg-white border border-slate-300 rounded-md shadow-2xs overflow-hidden h-7">
+                        <div className="flex items-center bg-white border border-slate-300 rounded-lg overflow-hidden h-8">
                           <button
                             type="button"
                             disabled={item.quantity <= 50}
-                            onClick={() => handleDecrementQty(item.productId)}
-                            className="px-2 h-full text-slate-700 hover:text-red-600 hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed cursor-pointer transition-colors border-r border-slate-200 text-xs font-bold flex items-center justify-center"
-                            title="Decrease by 50 units"
+                            onClick={() => handleDecrementQty(index)}
+                            className="w-7 h-full text-slate-700 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center border-r border-slate-200"
+                            title="Decrease by 50"
+                            aria-label="Decrease quantity by 50"
                           >
                             <Minus className="w-3 h-3" />
                           </button>
 
-                          <div className="px-2 text-center min-w-[56px]">
-                            <span className="font-mono font-black text-xs text-slate-900">
-                              {item.quantity}
-                            </span>
-                            <span className="text-[9px] text-slate-500 font-mono ml-0.5">pcs</span>
-                          </div>
+                          <span className="px-2.5 min-w-[60px] text-center text-xs font-semibold text-slate-900 tabular-nums">
+                            {item.quantity} <span className="text-slate-500 font-normal">pcs</span>
+                          </span>
 
                           <button
                             type="button"
-                            onClick={() => handleIncrementQty(item.productId)}
-                            className="px-2 h-full text-slate-700 hover:text-red-600 hover:bg-slate-100 cursor-pointer transition-colors border-l border-slate-200 text-xs font-bold flex items-center justify-center"
-                            title="Increase by 50 units"
+                            onClick={() => handleIncrementQty(index)}
+                            className="w-7 h-full text-slate-700 hover:bg-slate-100 cursor-pointer flex items-center justify-center border-l border-slate-200"
+                            title="Increase by 50"
+                            aria-label="Increase quantity by 50"
                           >
                             <Plus className="w-3 h-3" />
                           </button>
@@ -353,8 +394,8 @@ ${itemsList}
 
                         <button
                           type="button"
-                          onClick={() => handleRemoveProduct(item.productId)}
-                          className="cursor-pointer p-1 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
+                          onClick={() => handleRemoveProduct(index)}
+                          className="cursor-pointer w-8 h-8 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg flex items-center justify-center transition-colors"
                           title="Remove item"
                           aria-label="Remove item"
                         >
@@ -363,129 +404,249 @@ ${itemsList}
                       </div>
                     </div>
                   );
-                })
-              )}
-            </div>
+                })}
+              </div>
+            )}
 
-            {/* Compact Add Product & Summary Bar */}
-            <div className="flex items-center justify-between gap-2 pt-0.5">
+            {/* Add Product Button & Inline Picker */}
+            <div className="space-y-2.5">
               <button
                 type="button"
-                onClick={handleAddProduct}
-                className="cursor-pointer py-1 px-2.5 bg-slate-50 hover:bg-red-50/60 text-slate-700 hover:text-red-600 font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-wider rounded-lg border border-dashed border-slate-300 hover:border-red-300 transition-all flex items-center gap-1 shadow-2xs"
+                onClick={() => {
+                  setShowProductPicker((prev) => !prev);
+                  setPickerSearch('');
+                }}
+                disabled={items.length >= PRODUCTS.length}
+                className={`cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed py-2 px-3.5 text-xs font-semibold rounded-lg border transition-colors flex items-center gap-1.5 ${
+                  showProductPicker
+                    ? 'bg-slate-900 text-white border-slate-900'
+                    : 'bg-slate-900 hover:bg-slate-800 text-white border-slate-900'
+                }`}
               >
-                <Plus className="w-3 h-3 text-red-600" />
-                <span>+ Add Product</span>
+                {showProductPicker ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                <span>{showProductPicker ? 'Close list' : 'Add product'}</span>
               </button>
 
-              <div className="text-[10px] sm:text-[11px] font-mono text-slate-600 flex items-center gap-1.5 bg-slate-100/90 px-2.5 py-1 rounded-md border border-slate-200">
-                <span>{items.length} {items.length === 1 ? 'Product' : 'Products'}</span>
-                <span className="text-slate-300">•</span>
-                <span>Total: <strong className="text-red-600 font-bold">{totalUnits} units</strong></span>
+              {showProductPicker && (
+                <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      autoFocus
+                      value={pickerSearch}
+                      onChange={(e) => setPickerSearch(e.target.value)}
+                      placeholder="Search by part number, model, or brand"
+                      className="w-full pl-8.5 pr-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-slate-900"
+                    />
+                  </div>
+
+                  <div className="max-h-[195px] overflow-y-auto pr-0.5">
+                    {availableProductsToAdd.length === 0 ? (
+                      <div className="py-4 px-3 bg-white border border-slate-200 rounded-lg text-center text-xs text-slate-600">
+                        No matching products found.
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {availableProductsToAdd.map((p) => (
+                          <button
+                            key={p.id}
+                            type="button"
+                            onClick={() => handleSelectProductToAdd(p.id)}
+                            className="group p-2 bg-white hover:border-slate-400 border border-slate-200 rounded-lg transition-colors flex items-stretch gap-2.5 text-left cursor-pointer"
+                          >
+                            {/* Left: Product Image */}
+                            <div className="w-14 h-[64px] bg-slate-50 border border-slate-100 rounded-md p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                              <img
+                                src={p.imageUrl}
+                                alt={p.name}
+                                loading="lazy"
+                                decoding="async"
+                                className="max-h-full max-w-full object-contain"
+                              />
+                            </div>
+
+                            {/* Right: Info + Add */}
+                            <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+                              <div className="min-w-0">
+                                <div className="flex items-center justify-between gap-1">
+                                  <span className="text-[11px] font-medium text-slate-600 truncate">
+                                    {p.brand}
+                                  </span>
+                                  <span className="text-xs font-semibold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded shrink-0 tabular-nums">
+                                    {p.partNo}
+                                  </span>
+                                </div>
+                                <span className="text-xs font-semibold text-slate-900 block truncate leading-snug mt-0.5">
+                                  {p.name}
+                                </span>
+                              </div>
+
+                              <div className="flex items-center justify-between gap-1 pt-1">
+                                <span className="text-[11px] text-slate-500 truncate">
+                                  {p.vehicleModel}
+                                </span>
+                                <span className="shrink-0 px-2 py-0.5 text-[11px] font-semibold text-slate-900 group-hover:text-white bg-slate-100 group-hover:bg-red-600 rounded transition-colors">
+                                  Add
+                                </span>
+                              </div>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* 2. Contact Details */}
+          <div className="space-y-3 pt-4 border-t border-slate-200">
+            <span className="text-xs font-semibold text-slate-800 block">
+              Contact details
+            </span>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label className="text-[11px] font-medium text-slate-700 block">
+                  Full name <span className="text-red-600">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="name"
+                  autoComplete="name"
+                  required
+                  placeholder="Enter your name"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-medium text-slate-700 block">
+                  Phone / WhatsApp <span className="text-red-600">*</span>
+                </label>
+                <input
+                  type="tel"
+                  name="phone"
+                  autoComplete="tel"
+                  inputMode="numeric"
+                  pattern="[0-9]{10}"
+                  maxLength={10}
+                  title="Enter a 10-digit mobile number"
+                  required
+                  placeholder="10-digit mobile number"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 tabular-nums"
+                />
               </div>
             </div>
-          </div>
 
-          {/* STEP 2. BUSINESS CATEGORY (COMPACT SINGLE ROW) */}
-          <div className="space-y-1 pt-1.5 border-t border-slate-200/80">
-            <span className="text-[10px] font-mono font-bold text-slate-700 uppercase block">
-              2. Business Category:
-            </span>
-            <div className="grid grid-cols-4 gap-1.5">
-              {['Dealer', 'Distributor', 'Retailer', 'Workshop'].map((type) => (
-                <button
-                  type="button"
-                  key={type}
-                  onClick={() => setBusinessType(type)}
-                  className={`cursor-pointer py-1 px-1.5 text-[11px] font-sans transition-all text-center rounded-lg border ${
-                    businessType === type
-                      ? 'bg-red-600 text-white font-black border-red-600 shadow-2xs'
-                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 font-medium'
-                  }`}
-                >
-                  {type}
-                </button>
-              ))}
-            </div>
-          </div>
+            {showOptionalDetails && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-0.5">
+                <div className="space-y-1">
+                  <label className="text-[11px] font-medium text-slate-700 block">
+                    Business / shop name
+                  </label>
+                  <input
+                    type="text"
+                    name="organization"
+                    autoComplete="organization"
+                    placeholder="Optional"
+                    value={companyName}
+                    onChange={(e) => setCompanyName(e.target.value)}
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900"
+                  />
+                </div>
 
-          {/* STEP 3. CONTACT DETAILS (COMPACT 3x2 GRID) */}
-          <div className="space-y-1 pt-1.5 border-t border-slate-200/80">
-            <span className="text-[10px] font-mono font-bold text-slate-700 uppercase block">
-              3. Contact &amp; Dispatch Destination:
-            </span>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
-              <input
-                type="text"
-                required
-                placeholder="Full Name *"
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                className="w-full px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs font-sans text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-red-600 h-7.5"
-              />
+                <div className="space-y-1">
+                  <label className="text-[11px] font-medium text-slate-700 block">
+                    Email address
+                  </label>
+                  <input
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    inputMode="email"
+                    placeholder="Optional"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900"
+                  />
+                </div>
 
-              <input
-                type="text"
-                placeholder="Business / Shop Name"
-                value={companyName}
-                onChange={(e) => setCompanyName(e.target.value)}
-                className="w-full px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs font-sans text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-red-600 h-7.5"
-              />
+                <div className="space-y-1">
+                  <label className="text-[11px] font-medium text-slate-700 block">
+                    City, state
+                  </label>
+                  <input
+                    type="text"
+                    name="city"
+                    autoComplete="address-level2"
+                    placeholder="Optional"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900"
+                  />
+                </div>
 
-              <input
-                type="tel"
-                required
-                placeholder="Phone / WhatsApp *"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className="w-full px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs font-mono text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-red-600 h-7.5"
-              />
-
-              <input
-                type="email"
-                placeholder="Email Address"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs font-sans text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-red-600 h-7.5"
-              />
-
-              <input
-                type="text"
-                placeholder="City, State"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                className="w-full px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs font-sans text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-red-600 h-7.5"
-              />
-
-              <input
-                type="text"
-                placeholder="Order Notes / Dispatch"
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                className="w-full px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs font-sans text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-red-600 h-7.5"
-              />
-            </div>
-          </div>
-
-          {/* ACTION BUTTONS (SUBMIT, DISCARD) */}
-          <div className="pt-2 border-t border-slate-200/80 flex items-center gap-2">
-            <button
-              type="submit"
-              disabled={items.length === 0}
-              className="flex-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed py-2 px-3 bg-gradient-to-r from-red-600 via-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5 border border-red-500/40"
-            >
-              <span>SUBMIT QUOTE REQUEST</span>
-              <ArrowRight className="w-3.5 h-3.5 text-white" />
-            </button>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-medium text-slate-700 block">
+                    Notes
+                  </label>
+                  <input
+                    type="text"
+                    name="notes"
+                    placeholder="Delivery or packing notes"
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900"
+                  />
+                </div>
+              </div>
+            )}
 
             <button
               type="button"
+              onClick={() => setShowOptionalDetails((prev) => !prev)}
+              className="cursor-pointer text-xs font-medium text-slate-700 hover:text-slate-900 inline-flex items-center gap-1 transition-colors"
+            >
+              {showOptionalDetails ? (
+                <>
+                  <ChevronUp className="w-3.5 h-3.5 text-slate-600" />
+                  <span>Hide optional details</span>
+                </>
+              ) : (
+                <>
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-600" />
+                  <span>Add optional details</span>
+                  <span className="text-slate-500 font-normal">(shop name, email, city, notes)</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Actions */}
+          <div className="pt-4 border-t border-slate-200 flex items-center justify-end gap-2.5">
+            <button
+              type="button"
               onClick={handleDiscard}
-              className="cursor-pointer py-2 px-3.5 border border-red-200 text-red-600 hover:bg-red-50 font-bold text-xs uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center gap-1 shrink-0"
+              className="cursor-pointer py-2.5 px-4 border border-slate-300 text-slate-700 hover:text-red-600 hover:border-red-200 hover:bg-red-50 font-semibold text-xs sm:text-sm rounded-lg transition-colors shrink-0"
               title="Discard quote and clear cart"
             >
-              <Trash2 className="w-3.5 h-3.5 text-red-600" />
-              <span>DISCARD</span>
+              Discard
+            </button>
+
+            <button
+              type="submit"
+              disabled={items.length === 0}
+              className="flex-1 sm:flex-none sm:min-w-[200px] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed py-2.5 px-5 bg-red-600 hover:bg-red-700 text-white font-semibold text-xs sm:text-sm rounded-lg transition-colors flex items-center justify-center gap-1.5"
+            >
+              <span>Submit quote request</span>
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </form>

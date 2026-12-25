@@ -61,11 +61,10 @@ export default function Header({ activeTab, setActiveTab, onOpenQuoteModal, cart
   }, [mobileMenuOpen]);
 
   const navigations = [
-    { id: 'home', label: 'HOME' },
-    { id: 'products', label: 'PRODUCTS' },
-    { id: 'quality', label: 'QUALITY' },
-    { id: 'manufacturing', label: 'MANUFACTURING' },
-    { id: 'about', label: 'ABOUT US' },
+    { id: 'home', label: 'Home' },
+    { id: 'products', label: 'Products' },
+    { id: 'quality', label: 'Quality' },
+    { id: 'about', label: 'About Us' },
   ];
 
   const whatsappDirectUrl = `https://wa.me/917030727770?text=${encodeURIComponent(
@@ -87,50 +86,53 @@ export default function Header({ activeTab, setActiveTab, onOpenQuoteModal, cart
             setIsVisible(false);
           }
         }}
-        className={`fixed top-0 left-0 right-0 z-40 w-full transition-all duration-300 transform bg-white ${
-          isVisible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
-        } ${isScrolled ? 'shadow-md border-b border-slate-200' : 'border-b border-slate-200'}`}
+        className={`fixed top-3 sm:top-4 left-0 right-0 z-40 px-3 sm:px-6 transition-all duration-300 transform pointer-events-none ${
+          isVisible ? 'translate-y-0 opacity-100' : '-translate-y-24 opacity-0'
+        }`}
         id="app-header"
       >
+        {/* FLOATING PILL NAVBAR */}
+        <div
+          className={`relative max-w-[1180px] mx-auto bg-white/95 backdrop-blur-md rounded-full px-3 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-3 pointer-events-auto border border-slate-200/80 transition-shadow duration-300 ${
+            isScrolled ? 'shadow-xl shadow-slate-950/12' : 'shadow-lg shadow-slate-950/10'
+          }`}
+        >
 
-        {/* MAIN HEADER ROW */}
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-2 h-16 sm:h-20 flex items-center justify-between relative">
-
-          {/* Left Mobile Menu Toggle - On far LEFT for Mobile */}
+          {/* Left Mobile Menu Toggle */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 text-slate-800 hover:text-slate-900 rounded-sm z-10 shrink-0"
+            className="lg:hidden p-2 text-slate-800 hover:text-slate-900 hover:bg-slate-100 rounded-full z-10 shrink-0 transition-colors cursor-pointer"
             aria-label="Toggle Navigation Menu"
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
 
-          {/* Brand Logo - Shifted Left on Mobile */}
+          {/* Brand Logo */}
           <div
             onClick={() => {
               setActiveTab('home');
               setMobileMenuOpen(false);
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="flex items-center justify-start flex-1 lg:flex-none cursor-pointer select-none group overflow-visible pl-1 sm:pl-2"
+            className="flex items-center justify-start flex-1 lg:flex-none cursor-pointer select-none group overflow-visible pl-1"
             id="brand-logo"
           >
             <img
               src="/MD AUTOTECH (1).png"
               alt="MD AutoTech Automotive Suspension"
-              className="h-12 sm:h-18 md:h-24 w-auto object-contain scale-[1.5] sm:scale-105 origin-left"
+              className="h-12 sm:h-14 w-auto object-contain scale-110 sm:scale-[1.18] origin-left"
             />
           </div>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-2 xl:gap-4" id="desktop-navigation">
+          {/* Centered Desktop Navigation Links (True Center) */}
+          <nav className="hidden lg:flex items-center gap-5 xl:gap-8 lg:absolute lg:left-1/2 lg:-translate-x-1/2" id="desktop-navigation">
             {navigations.map((item) => {
               const isActive = activeTab === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`cursor-pointer px-2 xl:px-3 py-1 text-base xl:text-lg font-black uppercase tracking-tight transition-colors border-b-2 ${
+                  className={`cursor-pointer px-1 py-1 text-sm xl:text-[15px] font-bold tracking-tight transition-colors border-b-2 ${
                     isActive
                       ? 'text-red-600 border-red-600'
                       : 'text-slate-800 hover:text-red-600 border-transparent'
@@ -143,21 +145,21 @@ export default function Header({ activeTab, setActiveTab, onOpenQuoteModal, cart
             })}
           </nav>
 
-          {/* Right Actions: Get Quotation Button (Desktop) & Mobile Home Icon Button */}
-          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-            {/* Desktop GET QUOTATION Button */}
+          {/* Right Actions: Get Quotation Button (Desktop) & Mobile Icons */}
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Desktop Get Quotation Button */}
             <button
               onClick={() => {
                 if (onOpenQuoteModal) onOpenQuoteModal();
                 else setActiveTab('contact');
               }}
-              className="hidden sm:flex cursor-pointer px-5 py-2.5 bg-gradient-to-r from-red-600 via-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider rounded-full shadow-md hover:shadow-lg transition-all items-center gap-2 border border-red-500/40 relative"
+              className="hidden sm:flex cursor-pointer px-4 sm:px-5 py-2 bg-red-600 hover:bg-red-700 text-white font-bold text-xs sm:text-sm rounded-full shadow-sm transition-colors items-center gap-2"
               id="header-contact-cta"
             >
               <ShoppingCart className="w-3.5 h-3.5 text-white" />
-              <span>GET QUOTATION</span>
+              <span>Get Quotation</span>
               {typeof cartCount === 'number' && cartCount > 0 && (
-                <span className="bg-white text-red-600 text-[11px] font-mono font-black px-1.5 py-0.2 rounded-full shadow-xs">
+                <span className="bg-white text-red-600 text-[11px] font-mono font-bold px-1.5 py-0.2 rounded-full">
                   {cartCount}
                 </span>
               )}
@@ -175,7 +177,7 @@ export default function Header({ activeTab, setActiveTab, onOpenQuoteModal, cart
                 title="View Quote Cart"
               >
                 <ShoppingCart className="w-4 h-4 text-white" />
-                <span className="absolute -top-1 -right-1 bg-slate-950 text-white font-mono font-bold text-[9px] w-4 h-4 rounded-full flex items-center justify-center border border-white">
+                <span className="absolute -top-1 -right-1 bg-slate-950 text-white font-mono font-bold text-[11px] w-4 h-4 rounded-full flex items-center justify-center border border-white">
                   {cartCount}
                 </span>
               </button>
@@ -202,8 +204,8 @@ export default function Header({ activeTab, setActiveTab, onOpenQuoteModal, cart
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-6 space-y-3 shadow-lg">
-            <div className="flex flex-col space-y-1 font-mono">
+          <div className="lg:hidden max-w-[1180px] mx-auto mt-2 bg-white/98 backdrop-blur-md border border-slate-200 rounded-2xl px-4 pt-3 pb-4 space-y-3 shadow-xl pointer-events-auto">
+            <div className="flex flex-col space-y-1 tabular-nums">
               {navigations.map((item) => (
                 <button
                   key={item.id}
@@ -211,7 +213,7 @@ export default function Header({ activeTab, setActiveTab, onOpenQuoteModal, cart
                     setActiveTab(item.id);
                     setMobileMenuOpen(false);
                   }}
-                  className={`text-left px-3 py-2.5 text-lg font-black uppercase ${
+                  className={`text-left px-3 py-2.5 text-lg font-black ${
                     activeTab === item.id ? 'bg-slate-100 text-red-600' : 'text-slate-900 hover:bg-slate-50'
                   }`}
                 >
@@ -227,10 +229,10 @@ export default function Header({ activeTab, setActiveTab, onOpenQuoteModal, cart
                   else setActiveTab('contact');
                   setMobileMenuOpen(false);
                 }}
-                className="w-full py-3.5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-extrabold text-xs uppercase tracking-wider text-center rounded-full shadow-md transition-all flex items-center justify-center gap-2"
+                className="w-full py-3.5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-extrabold text-xs tracking-wider text-center rounded-full shadow-md transition-all flex items-center justify-center gap-2"
               >
                 <ShoppingCart className="w-4 h-4 text-white" />
-                <span>GET QUOTATION</span>
+                <span>Get Quotation</span>
                 {typeof cartCount === 'number' && cartCount > 0 && (
                   <span className="bg-white text-red-600 font-mono font-black text-xs px-2 py-0.5 rounded-full shadow-xs">
                     {cartCount} {cartCount === 1 ? 'item' : 'items'}
@@ -241,10 +243,10 @@ export default function Header({ activeTab, setActiveTab, onOpenQuoteModal, cart
                 href={whatsappDirectUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs uppercase tracking-wider text-center flex items-center justify-center gap-2 rounded-full shadow-md transition-all"
+                className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs tracking-wider text-center flex items-center justify-center gap-2 rounded-full shadow-md transition-all"
               >
                 <MessageSquare className="w-4 h-4 text-white" />
-                LET&apos;S TALK! (WHATSAPP)
+                Let&apos;s Talk! (WhatsApp)
               </a>
             </div>
           </div>

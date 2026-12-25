@@ -3,66 +3,35 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import { ShieldCheck, Award, CheckCircle2, FileText, ArrowRight, Layers } from 'lucide-react';
 import { PROCESS_STEPS } from '../data';
 import ScrollReveal from './ScrollReveal';
 
 export default function QualityAssurance() {
+  const [activeIndex, setActiveIndex] = useState<number>(0);
   return (
-    <div className="w-full space-y-12 bg-[#F8FAFC] border border-slate-200 py-8 sm:py-12 px-4 sm:px-8 max-w-[1440px] mx-auto rounded-3xl mt-20 sm:mt-24 lg:mt-28 mb-8 relative overflow-hidden shadow-xs" id="quality-assurance-view">
-      {/* Subtle Micro-Dot Texture Grid */}
-      <div className="absolute inset-0 opacity-15 pointer-events-none bg-[radial-gradient(#64748b_1.2px,transparent_1.2px)] [background-size:24px_24px]" />
-
+    <div className="w-full space-y-10 pt-5 sm:pt-7 pb-8 px-4 sm:px-8 max-w-[1440px] mx-auto relative" id="quality-assurance-view">
       <div className="relative z-10 space-y-10">
         
-        {/* 1. Header with Upward Scroll Reveal */}
+        {/* Official Quality Certifications Showcase Section */}
         <ScrollReveal direction="up" delay={0}>
-          <div className="border-b border-slate-200 pb-6 max-w-3xl">
-            <span className="text-xs font-mono font-bold text-red-600 uppercase tracking-widest block mb-2">
-              ✦ COMPLIANCE &amp; VERIFICATION STANDARDS
-            </span>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 uppercase font-heading tracking-tight">
-              Quality Built Into Every Stage
-            </h1>
-            <p className="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed font-sans">
-              From incoming raw material inspection to 100% computerized end-of-line dynamometer verification, quality is integrated throughout the entire manufacturing process.
-            </p>
-          </div>
-        </ScrollReveal>
-
-        {/* 2. Official Quality Certifications Showcase Section */}
-        <ScrollReveal direction="up" delay={150}>
           <div className="space-y-6">
-            <div className="border-b border-slate-200 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <span className="text-xs font-mono font-bold text-red-600 uppercase tracking-widest block mb-1">
-                  ✦ ACCREDITED AUTOMOTIVE QUALITY STANDARDS
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 uppercase font-heading">
-                  Official Quality &amp; Compliance Certifications
-                </h2>
-              </div>
-              <span className="px-3.5 py-1.5 bg-emerald-100 border border-emerald-300 text-emerald-800 font-mono text-xs font-bold rounded-full self-start sm:self-auto flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>INTERNATIONALLY AUDITED &amp; COMPLIANT</span>
-              </span>
+            <div className="border-b border-slate-200 pb-3">
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 font-heading">
+                Official Quality &amp; Compliance Certifications
+              </h2>
             </div>
 
             {/* Side-by-Side Large Certificate Showcase Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
               
               {/* ISO 9001:2015 Feature Card */}
-              <div className="bg-white border-2 border-slate-200 hover:border-red-600 rounded-3xl p-6 sm:p-8 shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col justify-between group relative overflow-hidden">
+              <div className="bg-white border-2 border-slate-200 hover:border-red-600 rounded-2xl p-6 sm:p-8 shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col justify-between group relative overflow-hidden">
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="px-3 py-1 bg-red-50 text-red-600 border border-red-200 font-mono text-xs font-bold uppercase rounded-full">
-                      ISO 9001:2015 CERTIFIED
-                    </span>
-                    <span className="text-xs font-mono text-slate-500 font-semibold">
-                      QMS STANDARD
-                    </span>
-                  </div>
+                  <span className="inline-block px-3 py-1 bg-red-50 text-red-600 border border-red-200 tabular-nums text-xs font-bold rounded-full">
+                    ISO 9001:2015 Certified
+                  </span>
 
                   {/* Large Seal Image Container */}
                   <div className="py-6 px-4 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-center group-hover:bg-red-50/30 transition-colors">
@@ -74,7 +43,7 @@ export default function QualityAssurance() {
                   </div>
 
                   <div>
-                    <h3 className="text-xl font-extrabold text-slate-900 uppercase font-heading">
+                    <h3 className="text-xl font-extrabold text-slate-900 font-heading">
                       ISO 9001:2015 Quality Management
                     </h3>
                     <p className="text-slate-600 text-xs sm:text-sm mt-2 leading-relaxed font-sans">
@@ -82,27 +51,14 @@ export default function QualityAssurance() {
                     </p>
                   </div>
                 </div>
-
-                <div className="pt-4 mt-6 border-t border-slate-100 flex items-center justify-between font-mono text-xs">
-                  <span className="text-slate-500 font-medium">SCOPE: Manufacturing Systems</span>
-                  <span className="text-emerald-600 font-bold flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>VERIFIED</span>
-                  </span>
-                </div>
               </div>
 
               {/* IATF 16949:2016 Feature Card */}
-              <div className="bg-white border-2 border-slate-200 hover:border-red-600 rounded-3xl p-6 sm:p-8 shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col justify-between group relative overflow-hidden">
+              <div className="bg-white border-2 border-slate-200 hover:border-red-600 rounded-2xl p-6 sm:p-8 shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col justify-between group relative overflow-hidden">
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="px-3 py-1 bg-red-50 text-red-600 border border-red-200 font-mono text-xs font-bold uppercase rounded-full">
-                      IATF 16949:2016 COMPLIANT
-                    </span>
-                    <span className="text-xs font-mono text-slate-500 font-semibold">
-                      AUTOMOTIVE OEM SPEC
-                    </span>
-                  </div>
+                  <span className="inline-block px-3 py-1 bg-red-50 text-red-600 border border-red-200 tabular-nums text-xs font-bold rounded-full">
+                    IATF 16949:2016 Compliant
+                  </span>
 
                   {/* Large Seal Image Container */}
                   <div className="py-6 px-4 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-center group-hover:bg-red-50/30 transition-colors">
@@ -114,7 +70,7 @@ export default function QualityAssurance() {
                   </div>
 
                   <div>
-                    <h3 className="text-xl font-extrabold text-slate-900 uppercase font-heading">
+                    <h3 className="text-xl font-extrabold text-slate-900 font-heading">
                       IATF 16949 Automotive Standard
                     </h3>
                     <p className="text-slate-600 text-xs sm:text-sm mt-2 leading-relaxed font-sans">
@@ -122,68 +78,139 @@ export default function QualityAssurance() {
                     </p>
                   </div>
                 </div>
-
-                <div className="pt-4 mt-6 border-t border-slate-100 flex items-center justify-between font-mono text-xs">
-                  <span className="text-slate-500 font-medium">SPEC: Automotive Grade Dampers</span>
-                  <span className="text-emerald-600 font-bold flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>VERIFIED</span>
-                  </span>
-                </div>
               </div>
 
             </div>
           </div>
         </ScrollReveal>
 
-        {/* 3. 6-Stage Quality Control Pipeline */}
-        <div className="space-y-6">
+        {/* 3. Editorial Expanding Accordion Ribbon (Desktop Hover / Mobile Clean Stack) */}
+        <div className="space-y-5">
           <ScrollReveal direction="up" delay={200}>
-            <div className="border-b border-slate-200 pb-4">
-              <h2 className="text-2xl font-black text-slate-900 uppercase font-heading">
-                6-Stage Quality Control Pipeline
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200 pb-4">
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 font-heading tracking-tight">
+                6-Stage Quality Control
               </h2>
-              <p className="text-xs sm:text-sm text-slate-500 font-medium mt-1">
-                Sequential quality verification points enforced across raw material receiving, CNC honing, sub-assembly, and final dispatch.
-              </p>
+              <span className="text-xs tabular-nums text-slate-500">
+                Glide across stages 01 — 06
+              </span>
             </div>
           </ScrollReveal>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {PROCESS_STEPS.map((step, idx) => (
-              <ScrollReveal key={step.id} direction="up" delay={(idx % 3) * 180 + Math.floor(idx / 3) * 120}>
-                <div className="bg-[#111C2E] border border-[#263448] p-7 rounded-3xl space-y-5 hover:border-red-600 hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1.5 flex flex-col justify-between group relative overflow-hidden h-full">
-                  <div className="space-y-3 relative z-10">
-                    <div className="flex items-center justify-between">
-                      <span className="w-9 h-9 bg-red-600 text-white font-mono font-black text-xs flex items-center justify-center rounded-xl shadow-md">
+          <ScrollReveal direction="up" delay={260}>
+            {/* Desktop: Full-Width Expanding Shutter Strip (Zero-Reflow, Silky Smooth) */}
+            <div className="hidden lg:flex h-[360px] rounded-2xl overflow-hidden border border-slate-300/80 shadow-xl bg-white">
+              {PROCESS_STEPS.map((step, idx) => {
+                const isActive = idx === activeIndex;
+                return (
+                  <div
+                    key={step.id}
+                    onMouseEnter={() => setActiveIndex(idx)}
+                    style={{
+                      flexGrow: isActive ? 4.4 : 0.65,
+                      flexShrink: 1,
+                      flexBasis: '0%',
+                      transition: 'flex-grow 580ms cubic-bezier(0.25, 1, 0.5, 1), background-color 360ms ease',
+                      willChange: 'flex-grow',
+                    }}
+                    className={`relative min-w-0 overflow-hidden select-none border-r last:border-r-0 ${
+                      isActive
+                        ? 'bg-[#0B1322] border-slate-800 text-white'
+                        : 'bg-slate-50 hover:bg-slate-100/90 border-slate-200 text-slate-900'
+                    }`}
+                  >
+                    {/* Top Crimson Razor Line on Active Shutter */}
+                    <div
+                      className={`absolute top-0 left-0 right-0 h-[3px] bg-red-600 transition-opacity duration-400 ${
+                        isActive ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    />
+
+                    {/* Collapsed Vertical Slat Label */}
+                    <div
+                      className={`absolute inset-0 flex flex-col items-center justify-between py-7 transition-opacity ${
+                        isActive
+                          ? 'opacity-0 duration-150 pointer-events-none'
+                          : 'opacity-100 duration-300 delay-150'
+                      }`}
+                    >
+                      <span className="font-mono text-sm font-black text-slate-600">
                         0{step.id}
                       </span>
-                      <span className="text-[10px] font-mono font-bold text-[#AAB4C2] uppercase tracking-widest">
-                        STAGE {step.id} OF 6
+                      <span
+                        className="text-[11px] font-heading font-bold text-slate-800 whitespace-nowrap tracking-wide"
+                        style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
+                      >
+                        {step.title}
                       </span>
+                      <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
                     </div>
 
-                    <h3 className="text-base sm:text-lg font-black text-[#F5F7FA] uppercase font-heading group-hover:text-red-400 transition-colors leading-tight">
+                    {/* Expanded Editorial Panel (Fixed Inner Width = Zero Text Reflow) */}
+                    <div
+                      className={`absolute inset-y-0 left-0 w-[470px] xl:w-[540px] p-10 flex flex-col justify-between transition-all ${
+                        isActive
+                          ? 'opacity-100 translate-x-0 duration-400 delay-100 ease-out'
+                          : 'opacity-0 -translate-x-3 duration-150 pointer-events-none'
+                      }`}
+                      style={{ willChange: 'transform, opacity' }}
+                    >
+                      {/* Oversized Sculptural Numeral */}
+                      <span className="pointer-events-none absolute -top-6 right-6 font-heading font-black text-[180px] leading-none text-white/[0.045] tracking-tighter">
+                        0{step.id}
+                      </span>
+
+                      <div className="relative z-10 flex items-center gap-3">
+                        <span className="font-mono text-xs font-bold text-red-500">
+                          0{step.id}
+                        </span>
+                        <span className="w-10 h-px bg-red-500/80" />
+                        <span className="tabular-nums text-[11px] text-slate-300">
+                          Stage {step.id} of 6
+                        </span>
+                      </div>
+
+                      <div className="relative z-10 space-y-3.5 pr-4">
+                        <h3 className="text-3xl font-black text-white font-heading leading-[1.15] tracking-tight">
+                          {step.title}
+                        </h3>
+                        <p className="text-sm text-slate-300 font-sans leading-relaxed">
+                          {step.description}
+                        </p>
+                      </div>
+
+                      <div className="relative z-10 flex items-center gap-2.5 pt-4 border-t border-white/10">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                        <span className="text-xs tabular-nums font-medium text-emerald-300">
+                          {step.inspectionDetail}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Mobile / Tablet: Clean Swiss Editorial Hairline List */}
+            <div className="lg:hidden bg-white border border-slate-200 rounded-2xl divide-y divide-slate-200 overflow-hidden shadow-sm">
+              {PROCESS_STEPS.map((step) => (
+                <div key={step.id} className="p-5 flex items-start gap-4">
+                  <span className="font-mono text-lg font-black text-red-600 leading-none pt-0.5 shrink-0">
+                    0{step.id}
+                  </span>
+                  <div className="space-y-1.5 min-w-0">
+                    <h3 className="text-base font-bold text-slate-900 font-heading leading-snug">
                       {step.title}
                     </h3>
-
-                    <p className="text-[#AAB4C2] text-xs sm:text-sm leading-relaxed font-sans">
-                      {step.description}
+                    <p className="text-xs text-slate-600 flex items-start gap-1.5 leading-relaxed">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                      <span>{step.inspectionDetail}</span>
                     </p>
                   </div>
-
-                  <div className="pt-3 border-t border-[#263448] relative z-10 bg-[#0B1322] p-3 rounded-2xl border border-[#263448]">
-                    <span className="text-[10px] font-mono text-[#AAB4C2] block uppercase font-semibold">
-                      AUDIT / INSPECTION METHOD:
-                    </span>
-                    <span className="text-xs font-mono font-bold text-emerald-400 block mt-0.5">
-                      ✓ {step.inspectionDetail}
-                    </span>
-                  </div>
                 </div>
-              </ScrollReveal>
-            ))}
-          </div>
+              ))}
+            </div>
+          </ScrollReveal>
         </div>
 
       </div>

@@ -5,6 +5,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { ArrowRight, ChevronDown, Volume2 } from 'lucide-react';
+import ScrollReveal from './ScrollReveal';
 
 interface SuspensionOverviewProps {
   setActiveTab: (tab: string) => void;
@@ -105,7 +106,7 @@ export default function SuspensionOverview({ setActiveTab }: SuspensionOverviewP
 
   return (
     <section
-      className="w-full h-screen relative overflow-hidden bg-slate-950 text-white flex flex-col justify-end border-b border-slate-900"
+      className="w-full min-h-[100svh] relative overflow-hidden bg-slate-950 text-white flex flex-col justify-end border-b border-slate-900"
       id="suspension-overview"
     >
       {/* 1. Full-Bleed Cinematic Background Video */}
@@ -132,29 +133,28 @@ export default function SuspensionOverview({ setActiveTab }: SuspensionOverviewP
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/25 via-45% to-transparent lg:bg-gradient-to-l lg:from-slate-950/90 lg:via-slate-950/40 lg:via-65% lg:to-transparent z-10 pointer-events-none" />
       </div>
 
-      {/* 3. Top Right Cinematic Header Metadata */}
-      <div className="absolute top-6 right-4 sm:right-8 lg:right-12 z-20 flex items-center gap-3">
-        <span className="text-[10px] sm:text-xs font-mono font-bold tracking-widest text-slate-300 uppercase">
-          MD AUTOTECH / SUSPENSION SYSTEM
+      {/* 3. Top Right Header Metadata (Hidden on narrow mobile to avoid overlap) */}
+      <div className="hidden sm:flex absolute top-6 right-6 lg:right-12 z-20 items-center gap-2.5">
+        <span className="text-xs font-semibold text-slate-300">
+          MD AutoTech · Suspension System
         </span>
-        <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
       </div>
 
       {/* 4. Right Hero Text Overlay Content */}
-      <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-8 lg:px-12 pb-36 sm:pb-44 lg:pb-52 relative z-20 flex justify-end mt-auto">
+      <div className="max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-16 sm:pt-24 pb-24 sm:pb-32 lg:pb-44 relative z-20 flex justify-end mt-auto">
+        <ScrollReveal direction="up" delay={100}>
         <div className="max-w-2xl space-y-4 sm:space-y-6 text-right flex flex-col items-end">
-          {/* Click for Sound Button: Visible until user clicks to enable audio */}
+          {/* Click for Sound Button */}
           {!soundStarted && (
             <button
               onClick={handleSoundToggle}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-slate-950/85 backdrop-blur-md border border-emerald-400/60 rounded-full text-white cursor-pointer transition-all duration-300 hover:bg-emerald-950/90 hover:border-emerald-400 active:scale-95 shadow-xl group z-30 mb-1 animate-bounce"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-slate-950/80 border border-white/25 hover:border-white/50 rounded-full text-white cursor-pointer transition-colors group z-30 mb-1"
               aria-label="Click for Sound"
             >
-              <Volume2 className="w-4 h-4 text-emerald-400 group-hover:text-emerald-300" />
-              <span className="text-[11px] sm:text-xs font-mono font-black uppercase tracking-wider text-emerald-400 group-hover:text-white">
-                CLICK FOR SOUND
+              <Volume2 className="w-4 h-4 text-white" />
+              <span className="text-xs font-semibold text-white">
+                Click for Sound
               </span>
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
             </button>
           )}
           
@@ -168,35 +168,36 @@ export default function SuspensionOverview({ setActiveTab }: SuspensionOverviewP
             </h2>
           </div>
 
-          {/* Animated Horizontal Accent Line */}
-          <div className="h-0.5 w-28 bg-red-600 shadow-[0_0_15px_rgba(220,38,38,0.8)] ml-auto" />
+          {/* Horizontal Accent Line */}
+          <div className="h-0.5 w-24 bg-red-600 ml-auto" />
 
           {/* Tagline Supporting Text */}
-          <p className="text-slate-200 text-lg sm:text-xl lg:text-2xl font-heading font-extrabold italic uppercase tracking-wider text-right drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+          <p className="text-slate-200 text-lg sm:text-xl lg:text-2xl font-heading font-extrabold italic tracking-wide text-right drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
             Ride with Confidence.
           </p>
 
-          {/* Liquid-Glass CTA Button */}
+          {/* Clean Outline CTA Button */}
           <button
             onClick={() => {
               if (setActiveTab) setActiveTab('products');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="mt-2 cursor-pointer px-7 py-3.5 bg-white/10 hover:bg-white/20 backdrop-blur-md backdrop-saturate-150 text-white font-black text-xs uppercase tracking-wider flex items-center gap-3 rounded-full border border-white/25 border-t-white/40 border-b-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.37)] shadow-inner hover:shadow-[0_12px_40px_0_rgba(0,0,0,0.45)] hover:border-white/45 transition-all duration-300 transform hover:scale-[1.03] active:scale-[0.98] group"
+            className="mt-2 cursor-pointer px-7 py-3.5 bg-white/10 hover:bg-white/20 text-white font-extrabold text-sm flex items-center gap-2.5 rounded-full border border-white/30 hover:border-white/50 transition-colors group"
           >
-            <span className="drop-shadow-xs font-heading font-black">EXPLORE CATALOGUE</span>
-            <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform shrink-0 drop-shadow-xs" />
+            <span className="font-heading font-bold">Explore Catalogue</span>
+            <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform shrink-0" />
           </button>
 
         </div>
+        </ScrollReveal>
       </div>
 
       {/* 5. Minimal Scroll Indicator */}
       <button
         onClick={scrollToNextSection}
-        className="absolute bottom-6 left-1/2 -translate-x-1/2 text-slate-400 hover:text-white transition-colors text-[10px] font-mono font-bold uppercase tracking-widest flex flex-col items-center gap-1.5 z-20 cursor-pointer animate-bounce"
+        className="absolute bottom-5 sm:bottom-6 left-1/2 -translate-x-1/2 text-slate-300 hover:text-white transition-colors text-xs font-medium flex flex-col items-center gap-1 z-20 cursor-pointer"
       >
-        <span>SCROLL TO EXPLORE</span>
+        <span>Scroll to Explore</span>
         <ChevronDown className="w-4 h-4 text-red-500" />
       </button>
 

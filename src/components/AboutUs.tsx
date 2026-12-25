@@ -12,67 +12,65 @@ export default function AboutUs() {
     {
       year: '1979',
       shortYear: "'79",
-      title: 'FOUNDATION',
+      title: 'Foundation',
       description: 'Enterprise established by Mr. K J Patil, a Mechanical Engineer focused on precision automotive component manufacturing.',
     },
     {
       year: '1995',
       shortYear: "'95",
-      title: 'INDUSTRIAL EXPANSION',
+      title: 'Industrial Expansion',
       description: 'Expanded production to heavy-duty suspension dampers and specialized fluor-elastomer fluid seal components.',
     },
     {
       year: '2010',
       shortYear: "'10",
-      title: 'AUTOMATED INFRASTRUCTURE',
+      title: 'Automated Infrastructure',
       description: 'Commissioned CNC spring coiling formers and computerized hydraulic dynamometer testing rigs.',
     },
     {
-      year: 'PRESENT',
+      year: 'Present',
       shortYear: "'26",
-      title: 'MODERN B2B SUPPLY NETWORK',
+      title: 'Modern B2B Supply Network',
       description: 'Operating across western India facilities serving spare-parts dealers, distributors, and aftermarket automotive trade.',
     },
   ];
 
   return (
-    <div className="w-full space-y-12 bg-slate-100/70 border border-slate-200/80 py-8 sm:py-12 px-4 sm:px-8 max-w-[1440px] mx-auto rounded-3xl mt-20 sm:mt-24 lg:mt-28 mb-8 relative overflow-hidden shadow-xs" id="about-us-view">
-      {/* Subtle Micro-Dot Grid Texture */}
-      <div className="absolute inset-0 opacity-15 pointer-events-none bg-[radial-gradient(#64748b_1.2px,transparent_1.2px)] [background-size:24px_24px]" />
-
+    <div className="w-full space-y-10 pt-5 sm:pt-7 pb-8 px-4 sm:px-8 max-w-[1440px] mx-auto relative" id="about-us-view">
       <div className="relative z-10 space-y-10">
         
-        {/* Editorial Header with Upward Scroll Reveal */}
+        {/* Page Header */}
         <ScrollReveal direction="up" delay={0}>
-          <div className="border-b border-slate-200 pb-6 max-w-3xl">
-            <span className="text-xs font-mono font-bold text-red-600 uppercase tracking-widest block mb-2">
-              ✦ MD AUTOTECH CORPORATE HERITAGE &amp; VALUES
-            </span>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 uppercase font-heading tracking-tight">
+          <div className="border-b border-slate-200 pb-3">
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 font-heading">
               Precision Manufacturing Heritage
             </h1>
-            <p className="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed font-sans">
-              MD AutoTech represents decades of engineering dedication in heavy-duty shock absorbers, front forks, and precision oil seal components.
-            </p>
           </div>
         </ScrollReveal>
 
-        {/* Origin Story Cards Grid with Staggered Upward Scroll Reveal */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        {/* Origin Story Cards Grid — Equal Height, Cohesive Editorial Polish */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           
-          <div className="lg:col-span-7">
-            <ScrollReveal direction="up" delay={150}>
-              <div className="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 border border-slate-800 text-white p-8 sm:p-10 rounded-3xl shadow-xl space-y-6 flex flex-col justify-between relative overflow-hidden h-full">
+          <div className="lg:col-span-7 flex">
+            <ScrollReveal direction="up" delay={120} className="w-full h-full">
+              <div className="relative bg-gradient-to-br from-[#0B1322] via-[#111C2E] to-[#0B1322] border border-[#263448] hover:border-red-500/40 text-white p-7 sm:p-9 rounded-2xl shadow-xl transition-colors duration-300 flex flex-col justify-between gap-7 overflow-hidden h-full">
+                {/* Top Crimson Accent Line & Ambient Glow */}
+                <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-red-600 via-red-500/50 to-transparent" />
+                <div className="pointer-events-none absolute -top-20 -right-20 w-56 h-56 rounded-full bg-red-600/10 blur-3xl" />
+
                 <div className="space-y-4 relative z-10">
-                  <span className="text-xs font-mono font-bold text-red-400 uppercase tracking-widest block">
-                    OUR ORIGIN STORY
-                  </span>
-                  <h2 className="text-2xl sm:text-3xl font-black text-white uppercase font-heading leading-tight">
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-6 h-px bg-red-500" />
+                    <span className="text-xs tabular-nums font-bold text-red-400 tracking-wide">
+                      Our Origin Story
+                    </span>
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-black text-white font-heading leading-tight">
                     Founded on Mechanical Engineering Excellence
                   </h2>
 
                   <p className="text-slate-300 text-sm leading-relaxed font-sans">
-                    <strong>MD AutoTech</strong> was established under an industrial group founded by a Mechanical Engineer with a commitment to localized precision manufacturing.
+                    <strong className="text-white">MD AutoTech</strong> was established under an industrial group founded by a Mechanical Engineer with a commitment to localized precision manufacturing.
                   </p>
 
                   <p className="text-slate-300 text-sm leading-relaxed font-sans">
@@ -80,43 +78,50 @@ export default function AboutUs() {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-800 text-xs font-mono relative z-10">
-                  <div className="bg-slate-900/90 p-4 border border-slate-800 rounded-2xl shadow-inner">
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">CORE PHILOSOPHY</span>
-                    <span className="text-white font-bold block mt-1">Experience. Execution. Excellence.</span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-5 border-t border-white/10 relative z-10">
+                  <div className="bg-white/[0.03] border border-white/10 p-4 rounded-2xl">
+                    <span className="text-slate-400 block text-[11px] tabular-nums font-semibold">Core Philosophy</span>
+                    <span className="text-white font-bold text-xs sm:text-[13px] block mt-1 font-heading">Experience. Execution. Excellence.</span>
                   </div>
-                  <div className="bg-slate-900/90 p-4 border border-slate-800 rounded-2xl shadow-inner">
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">QUALITY FRAMEWORK</span>
-                    <span className="text-red-400 font-bold block mt-1">ISO 9001:2015 &amp; IATF 16949</span>
+                  <div className="bg-white/[0.03] border border-white/10 p-4 rounded-2xl">
+                    <span className="text-slate-400 block text-[11px] tabular-nums font-semibold">Quality Framework</span>
+                    <span className="text-red-400 font-bold text-xs sm:text-[13px] block mt-1 tabular-nums">ISO 9001:2015 &amp; IATF 16949</span>
                   </div>
                 </div>
               </div>
             </ScrollReveal>
           </div>
 
-          <div className="lg:col-span-5">
-            <ScrollReveal direction="up" delay={300}>
-              <div className="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white p-8 sm:p-10 rounded-3xl flex flex-col justify-between space-y-6 font-mono shadow-xl border border-slate-800 relative overflow-hidden h-full">
+          <div className="lg:col-span-5 flex">
+            <ScrollReveal direction="up" delay={240} className="w-full h-full">
+              <div className="relative bg-gradient-to-br from-[#0B1322] via-[#111C2E] to-[#0B1322] border border-[#263448] hover:border-red-500/40 text-white p-7 sm:p-9 rounded-2xl shadow-xl transition-colors duration-300 flex flex-col justify-between gap-7 overflow-hidden h-full">
+                {/* Top Accent Line & Ambient Glow */}
+                <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-red-600 via-red-500/50 to-transparent" />
+                <div className="pointer-events-none absolute -bottom-20 -right-20 w-56 h-56 rounded-full bg-red-600/10 blur-3xl" />
+
                 <div className="space-y-4 relative z-10">
-                  <span className="text-xs text-red-400 font-bold uppercase tracking-widest block">
-                    CORPORATE VALUES
-                  </span>
-                  <div className="text-xl sm:text-2xl font-black uppercase text-white font-heading leading-tight">
-                    &ldquo;Reliable products built on verified engineering standards.&rdquo;
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-6 h-px bg-red-500" />
+                    <span className="text-xs tabular-nums font-bold text-red-400 tracking-wide">
+                      Corporate Values
+                    </span>
                   </div>
-                  <p className="text-slate-300 text-xs sm:text-sm leading-relaxed font-sans">
+                  <blockquote className="text-xl sm:text-2xl font-black text-white font-heading leading-snug">
+                    &ldquo;Reliable products built on verified engineering standards.&rdquo;
+                  </blockquote>
+                  <p className="text-slate-300 text-sm leading-relaxed font-sans">
                     Our engineering focus prioritizes structural durability, multi-lip fluid sealing, and consistent damping performance under heavy payload road conditions.
                   </p>
                 </div>
 
-                <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl text-xs space-y-3 relative z-10 shadow-inner">
-                  <div className="flex justify-between border-b border-slate-800 pb-2">
-                    <span className="text-slate-400">CORE FOCUS:</span>
-                    <span className="text-red-400 font-bold">Two-Wheeler Suspension</span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3.5 pt-5 border-t border-white/10 relative z-10">
+                  <div className="bg-white/[0.03] border border-white/10 p-4 rounded-2xl">
+                    <span className="text-slate-400 block text-[11px] tabular-nums font-semibold">Core Focus</span>
+                    <span className="text-red-400 font-bold text-xs sm:text-[13px] block mt-1 font-heading">Two-Wheeler Suspension</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">FACILITIES:</span>
-                    <span className="text-white font-bold">Nasik Core Plant &amp; Pune</span>
+                  <div className="bg-white/[0.03] border border-white/10 p-4 rounded-2xl">
+                    <span className="text-slate-400 block text-[11px] tabular-nums font-semibold">Facilities</span>
+                    <span className="text-white font-bold text-xs sm:text-[13px] block mt-1 font-heading">Nasik Core Plant &amp; Pune</span>
                   </div>
                 </div>
               </div>
@@ -129,10 +134,10 @@ export default function AboutUs() {
         <div className="space-y-8 pt-6">
           <ScrollReveal direction="up" delay={100}>
             <div className="border-b border-slate-200 pb-4">
-              <span className="text-xs font-mono font-bold text-red-600 uppercase tracking-widest block mb-1">
-                ✦ EVOLUTION &amp; HISTORICAL PROGRESSION
+              <span className="text-xs tabular-nums font-bold text-red-600 tracking-widest block mb-1">
+                Evolution &amp; Historical Progression
               </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 uppercase font-heading">
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 font-heading">
                 Industrial Development Milestones
               </h2>
             </div>
@@ -149,13 +154,13 @@ export default function AboutUs() {
                   <div className="flex flex-col space-y-4 group h-full">
                     {/* Timeline Circular Pulsing Node */}
                     <div className="flex items-center gap-3 lg:flex-col lg:items-start">
-                      <div className="w-10 h-10 rounded-full bg-slate-950 border-4 border-white shadow-md text-white font-mono font-black text-xs flex items-center justify-center shrink-0 group-hover:scale-115 group-hover:bg-red-600 transition-all duration-300 z-10">
+                      <div className="w-10 h-10 rounded-full bg-slate-950 border-4 border-white shadow-md text-white tabular-nums font-black text-xs flex items-center justify-center shrink-0 group-hover:scale-115 group-hover:bg-red-600 transition-all duration-300 z-10">
                         0{idx + 1}
                       </div>
                     </div>
 
                     {/* Creative Milestone Card */}
-                    <div className="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 border border-slate-800 text-white rounded-3xl p-6 sm:p-7 space-y-3 hover:border-red-500 hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1.5 relative overflow-hidden flex-1 flex flex-col justify-between h-full">
+                    <div className="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 border border-slate-800 text-white rounded-2xl p-6 sm:p-7 space-y-3 hover:border-red-500 hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1.5 relative overflow-hidden flex-1 flex flex-col justify-between h-full">
                       {/* Big Soft Gray Watermark Short Year Typography */}
                       <div className="absolute -top-3 -right-2 font-heading font-black text-7xl sm:text-8xl text-slate-400/40 group-hover:text-red-500/30 transition-colors select-none pointer-events-none tracking-tighter leading-none">
                         {item.shortYear}
@@ -165,7 +170,7 @@ export default function AboutUs() {
                         <div className="text-2xl sm:text-3xl font-black text-red-500 font-mono tracking-tight">
                           {item.year}
                         </div>
-                        <h3 className="text-sm sm:text-base font-black text-white uppercase font-heading group-hover:text-red-400 transition-colors leading-tight">
+                        <h3 className="text-sm sm:text-base font-black text-white font-heading group-hover:text-red-400 transition-colors leading-tight">
                           {item.title}
                         </h3>
                         <p className="text-slate-300 text-xs sm:text-sm leading-relaxed font-sans pt-1">

@@ -19,84 +19,78 @@ interface ScrollRevealProps {
 export default function ScrollReveal({
   children,
   delay = 0,
-  duration = 950,
+  duration = 580,
   direction = 'up',
-  distance = '110px',
+  distance = '32px',
   className = '',
   once = true,
 }: ScrollRevealProps) {
   const [isVisible, setIsVisible] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
+    const mq = window.matchMedia('(max-width: 767px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
   }, []);
 
   useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           setIsVisible(true);
-          if (once && ref.current) {
-            observer.unobserve(ref.current);
-          }
+          if (once) observer.unobserve(el);
         } else if (!once) {
           setIsVisible(false);
         }
       },
       {
-        threshold: 0.05,
-        rootMargin: '0px 0px 50px 0px',
+        threshold: 0.04,
+        rootMargin: '0px 0px 40px 0px',
       }
     );
 
-    if (ref.current) {
-      observer.observe(ref.current);
-    }
-
-    return () => {
-      if (ref.current) {
-        observer.unobserve(ref.current);
-      }
-    };
+    observer.observe(el);
+    return () => observer.disconnect();
   }, [once]);
 
-  // On mobile (< 768px), disable Y-transform translation to eliminate address-bar layout thrashing and section height glitching
-  const effectiveDelay = isMobile ? 0 : delay;
-  const effectiveDuration = isMobile ? 300 : duration;
+  const effectiveDelay = isMobile ? 0 : Math.min(delay, 220);
+  const effectiveDuration = isMobile ? 260 : duration;
 
   const getInitialTransform = () => {
     if (isMobile) return 'none';
     switch (direction) {
       case 'up':
-        return `translateY(${distance})`;
+        return `translate3d(0, ${distance}, 0)`;
       case 'down':
-        return `translateY(-${distance})`;
+        return `translate3d(0, -${distance}, 0)`;
       case 'left':
-        return `translateX(${distance})`;
+        return `translate3d(${distance}, 0, 0)`;
       case 'right':
-        return `translateX(-${distance})`;
+        return `translate3d(-${distance}, 0, 0)`;
       case 'none':
         return 'none';
       default:
-        return `translateY(${distance})`;
+        return `translate3d(0, ${distance}, 0)`;
     }
   };
 
   const style: React.CSSProperties = {
     opacity: isVisible ? 1 : 0,
-    transform: isVisible ? 'translate(0, 0)' : getInitialTransform(),
+    transform: isVisible ? 'translate3d(0, 0, 0)' : getInitialTransform(),
     transitionProperty: isMobile ? 'opacity' : 'opacity, transform',
     transitionDuration: `${effectiveDuration}ms`,
-    transitionTimingFunction: 'cubic-bezier(0.19, 1, 0.22, 1)',
+    transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
     transitionDelay: `${effectiveDelay}ms`,
-    willChange: isMobile ? 'opacity' : 'opacity, transform',
+    willChange: isVisible ? 'auto' : isMobile ? 'opacity' : 'opacity, transform',
   };
 
   return (

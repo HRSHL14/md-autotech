@@ -14,11 +14,10 @@ interface FooterProps {
 
 export default function Footer({ activeTab = 'home', setActiveTab, onOpenQuoteModal }: FooterProps) {
   const quickLinks = [
-    { id: 'home', label: 'HOME' },
-    { id: 'products', label: 'PRODUCTS' },
-    { id: 'quality', label: 'QUALITY' },
-    { id: 'manufacturing', label: 'MANUFACTURING' },
-    { id: 'about', label: 'ABOUT US' },
+    { id: 'home', label: 'Home' },
+    { id: 'products', label: 'Products' },
+    { id: 'quality', label: 'Quality' },
+    { id: 'about', label: 'About Us' },
   ];
 
   const officeInfo = {
@@ -40,7 +39,7 @@ export default function Footer({ activeTab = 'home', setActiveTab, onOpenQuoteMo
           {/* Column 1: Contact Info */}
           <div className="space-y-5 text-left flex flex-col justify-between w-full h-full">
             <div className="space-y-4 w-full">
-              <h4 className="text-xs font-bold text-[#F5F7FA] uppercase tracking-wider border-b border-[#263448] pb-2 font-mono">
+              <h4 className="text-xs font-bold text-[#F5F7FA] uppercase tracking-wider border-b border-[#263448] pb-2 tabular-nums">
                 CONTACT INFO
               </h4>
 
@@ -74,8 +73,8 @@ export default function Footer({ activeTab = 'home', setActiveTab, onOpenQuoteMo
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1 text-[10px] sm:text-[11px] font-mono font-bold text-red-500 group-hover:text-white bg-red-500/10 group-hover:bg-red-600 px-2.5 py-1 rounded-full border border-red-500/20 transition-all shrink-0">
-                    <span>CALL</span>
+                  <div className="flex items-center gap-1 text-xs sm:text-[11px] tabular-nums font-bold text-red-500 group-hover:text-white bg-red-500/10 group-hover:bg-red-600 px-2.5 py-1 rounded-full border border-red-500/20 transition-all shrink-0">
+                    <span>Call</span>
                     <ArrowUpRight className="w-3 h-3 text-red-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </div>
                 </a>
@@ -95,8 +94,8 @@ export default function Footer({ activeTab = 'home', setActiveTab, onOpenQuoteMo
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1 text-[10px] sm:text-[11px] font-mono font-bold text-red-500 group-hover:text-white bg-red-500/10 group-hover:bg-red-600 px-2.5 py-1 rounded-full border border-red-500/20 transition-all shrink-0">
-                    <span>EMAIL</span>
+                  <div className="flex items-center gap-1 text-xs sm:text-[11px] tabular-nums font-bold text-red-500 group-hover:text-white bg-red-500/10 group-hover:bg-red-600 px-2.5 py-1 rounded-full border border-red-500/20 transition-all shrink-0">
+                    <span>Email</span>
                     <ArrowUpRight className="w-3 h-3 text-red-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </div>
                 </a>
@@ -109,7 +108,7 @@ export default function Footer({ activeTab = 'home', setActiveTab, onOpenQuoteMo
                 href={`https://wa.me/917030727770?text=${encodeURIComponent('Hello MD Autotech, I’m interested in your two-wheeler suspension range. Please share your product catalogue and pricing details.')}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-black uppercase tracking-wider px-5 py-3 rounded-2xl transition-all shadow-lg border border-emerald-500/40 group w-full"
+                className="inline-flex items-center justify-center gap-2.5 bg-emerald-600 hover:bg-emerald-500 text-white tabular-nums text-xs font-black tracking-wider px-5 py-3 rounded-2xl transition-all shadow-lg border border-emerald-500/40 group w-full"
               >
                 <svg className="w-4 h-4 fill-current text-white group-hover:scale-110 transition-transform" viewBox="0 0 24 24">
                   <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-1.157 4.228 4.305-1.129z" />
@@ -120,7 +119,7 @@ export default function Footer({ activeTab = 'home', setActiveTab, onOpenQuoteMo
           </div>
 
           {/* Column 2: Office Address Details */}
-          <div className="space-y-5 font-mono text-left flex flex-col justify-between w-full h-full">
+          <div className="space-y-5 tabular-nums text-left flex flex-col justify-between w-full h-full">
             <div className="space-y-4 w-full">
               <h4 className="text-xs font-bold text-[#F5F7FA] uppercase tracking-wider border-b border-[#263448] pb-2">
                 OFFICE ADDRESS
@@ -128,17 +127,17 @@ export default function Footer({ activeTab = 'home', setActiveTab, onOpenQuoteMo
 
               {/* Office Location Card */}
               <div className="p-4.5 sm:p-5 rounded-2xl space-y-3.5 border text-left w-full bg-[#111C2E] border-[#263448] shadow-md">
-                <div className="flex items-center justify-between font-mono text-[11px]">
-                  <span className="font-extrabold uppercase font-heading text-red-500">
+                <div className="flex items-center justify-between tabular-nums text-[11px]">
+                  <span className="font-extrabold font-heading text-red-500">
                     {officeInfo.title}
                   </span>
-                  <div className="flex items-center gap-1 text-[10px] font-bold text-red-500 shrink-0">
+                  <div className="flex items-center gap-1 text-xs font-bold text-red-500 shrink-0">
                     <MapPin className="w-3 h-3" />
                     <span>Nashik, MH</span>
                   </div>
                 </div>
 
-                <div className="text-[10px] font-mono text-slate-400 uppercase font-bold">
+                <div className="text-xs tabular-nums text-slate-400 font-bold">
                   {officeInfo.badge}
                 </div>
 
@@ -146,8 +145,8 @@ export default function Footer({ activeTab = 'home', setActiveTab, onOpenQuoteMo
                   {officeInfo.address}
                 </div>
 
-                <div className="pt-2 border-t border-[#263448] flex items-center justify-between text-[11px] font-mono">
-                  <span className="text-slate-400 text-[10px]">{officeInfo.hours}</span>
+                <div className="pt-2 border-t border-[#263448] flex items-center justify-between text-[11px] tabular-nums">
+                  <span className="text-slate-400 text-xs">{officeInfo.hours}</span>
                   <a
                     href={officeInfo.directUrl}
                     target="_blank"
@@ -163,11 +162,11 @@ export default function Footer({ activeTab = 'home', setActiveTab, onOpenQuoteMo
           </div>
 
           {/* Column 3: Office Google Map */}
-          <div className="space-y-4 font-mono text-left flex flex-col justify-between w-full h-full">
+          <div className="space-y-4 tabular-nums text-left flex flex-col justify-between w-full h-full">
             <div className="space-y-4 w-full flex-1 flex flex-col">
               <h4 className="text-xs font-bold text-[#F5F7FA] uppercase tracking-wider border-b border-[#263448] pb-2 flex items-center justify-between">
-                <span>OFFICE MAP</span>
-                <span className="text-[10px] text-red-400 font-normal truncate max-w-[140px]">Dwarka, Nashik</span>
+                <span>Office Map</span>
+                <span className="text-xs text-red-400 font-normal truncate max-w-[140px]">Dwarka, Nashik</span>
               </h4>
 
               {/* Map Container Matching Column Height */}
@@ -187,7 +186,7 @@ export default function Footer({ activeTab = 'home', setActiveTab, onOpenQuoteMo
                   href={officeInfo.directUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="absolute bottom-3 right-3 bg-red-600 hover:bg-slate-800 text-white font-mono text-[10px] font-bold px-3 py-1.5 rounded-full border border-white/20 shadow-md backdrop-blur-md transition-all flex items-center gap-1"
+                  className="absolute bottom-3 right-3 bg-red-600 hover:bg-slate-800 text-white tabular-nums text-xs font-bold px-3 py-1.5 rounded-full border border-white/20 shadow-md backdrop-blur-md transition-all flex items-center gap-1"
                 >
                   <span>Open in Maps</span>
                   <ArrowUpRight className="w-3 h-3 text-white" />
@@ -210,7 +209,7 @@ export default function Footer({ activeTab = 'home', setActiveTab, onOpenQuoteMo
                     setActiveTab(link.id);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className={`relative pb-2.5 text-xs sm:text-sm font-heading font-extrabold uppercase tracking-widest transition-colors group cursor-pointer ${
+                  className={`relative pb-2.5 text-xs sm:text-sm font-heading font-extrabold tracking-widest transition-colors group cursor-pointer ${
                     isActive ? 'text-red-500 font-black' : 'text-[#F5F7FA] hover:text-red-400'
                   }`}
                 >
@@ -227,7 +226,7 @@ export default function Footer({ activeTab = 'home', setActiveTab, onOpenQuoteMo
         </div>
 
         {/* Bottom Bar: Copyright */}
-        <div className="pt-6 border-t border-[#263448] text-center font-mono text-[11px] text-[#AAB4C2]">
+        <div className="pt-6 border-t border-[#263448] text-center tabular-nums text-[11px] text-[#AAB4C2]">
           © {new Date().getFullYear()} MD AutoTech Industrial Group. All Rights Reserved.
         </div>
 

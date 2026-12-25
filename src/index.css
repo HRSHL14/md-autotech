@@ -44,9 +44,14 @@ body,
 #root {
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
   background-color: var(--bg-page);
   color: var(--text-main);
+}
+
+html {
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
 }
 
 body {
@@ -54,6 +59,7 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-overflow-scrolling: touch;
 }
 
 h1,
@@ -163,6 +169,74 @@ h6 {
 .animate-moving-gradient-light {
   background-size: 240% 240%;
   animation: movingGradient 18s ease infinite;
+}
+
+/* Quality pipeline laser pulse */
+@keyframes qaLaserFlow {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(300%);
+    opacity: 0;
+  }
+}
+
+.animate-qa-laser {
+  animation: qaLaserFlow 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Allow text selection only on paragraphs, headings, names, and inputs */
+@layer base {
+  body {
+    overflow-x: clip;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  p,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  blockquote,
+  li,
+  td,
+  th,
+  input,
+  textarea,
+  select {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  img {
+    -webkit-user-drag: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  button,
+  button *,
+  [role="button"],
+  [role="button"] *,
+  a,
+  a *,
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
 }
 
 /* Print styling */

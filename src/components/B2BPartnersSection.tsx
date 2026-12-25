@@ -49,7 +49,7 @@ export default function B2BPartnersSection({ onOpenQuoteModal }: B2BPartnersSect
   ];
 
   return (
-    <section className="w-full bg-[#F8FAFC] text-slate-900 min-h-screen flex flex-col justify-center border-b border-slate-200 relative overflow-hidden py-12 sm:py-16" id="b2b-partners">
+    <section className="w-full bg-[#F8FAFC] text-slate-900 min-h-[100svh] flex flex-col justify-center border-b border-slate-200 relative overflow-hidden py-12 sm:py-16" id="b2b-partners">
       {/* Rich Automotive Micro-Dot Grid & Technical Grid Texture */}
       <div className="absolute inset-0 opacity-30 pointer-events-none bg-[radial-gradient(#94a3b8_1.2px,transparent_1.2px)] [background-size:24px_24px]" />
       <div className="absolute inset-0 opacity-15 pointer-events-none bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px]" />
@@ -59,7 +59,7 @@ export default function B2BPartnersSection({ onOpenQuoteModal }: B2BPartnersSect
         {/* Section Header with Upward Scroll Reveal */}
         <ScrollReveal direction="up" delay={0}>
           <div className="text-center max-w-3xl mx-auto space-y-1 sm:space-y-1.5">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-slate-900 uppercase tracking-tight font-heading leading-tight whitespace-nowrap">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-slate-900 uppercase tracking-tight font-heading leading-tight sm:whitespace-nowrap">
               POWERING TWO-WHEELER <span className="text-red-600">MOBILITY</span>
             </h2>
             <p className="text-slate-600 text-sm sm:text-base lg:text-lg leading-snug sm:leading-relaxed font-sans max-w-2xl mx-auto">
@@ -90,7 +90,7 @@ export default function B2BPartnersSection({ onOpenQuoteModal }: B2BPartnersSect
 
                   {/* Top Row: Red Pill Tag (Left) & Dark Circle Icon (Right) */}
                   <div className="relative z-10 flex items-center justify-between w-full">
-                    <span className="px-2.5 py-1 sm:px-3.5 sm:py-1.5 bg-red-600 text-white font-mono font-black text-[9px] sm:text-xs uppercase tracking-wider rounded-full shadow-md border border-red-500/30 shrink-0">
+                    <span className="px-2.5 py-1 sm:px-3.5 sm:py-1.5 bg-red-600 text-white tabular-nums font-black text-[11px] sm:text-xs tracking-wider rounded-full shadow-md border border-red-500/30 shrink-0">
                       <span className="sm:hidden">{card.mobileTag}</span>
                       <span className="hidden sm:inline">{card.tag}</span>
                     </span>
@@ -117,9 +117,9 @@ export default function B2BPartnersSection({ onOpenQuoteModal }: B2BPartnersSect
           <div className="text-center flex justify-center pt-0.5 sm:pt-2">
             <button
               onClick={() => onOpenQuoteModal('Dealer')}
-              className="cursor-pointer px-6 sm:px-9 lg:px-10 py-2.5 sm:py-3.5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-black text-[11px] sm:text-sm uppercase tracking-wider rounded-full shadow-lg shadow-red-950/20 hover:shadow-xl hover:shadow-red-950/30 transition-all transform hover:scale-[1.03] active:scale-[0.98] flex items-center gap-2.5 group border border-red-500/40"
+              className="cursor-pointer px-6 sm:px-9 lg:px-10 py-3 sm:py-3.5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-extrabold text-xs sm:text-sm md:text-[15px] tracking-wide rounded-full shadow-lg shadow-red-950/20 hover:shadow-xl hover:shadow-red-950/30 transition-all transform hover:scale-[1.03] active:scale-[0.98] flex items-center gap-2.5 group border border-red-500/40"
             >
-              <span>GET WHOLESALE QUOTE</span>
+              <span>Get Wholesale Quote</span>
               <ArrowRight className="w-3.5 h-3.5 sm:w-4.5 sm:h-4.5 text-white group-hover:translate-x-1 transition-transform shrink-0" />
             </button>
           </div>

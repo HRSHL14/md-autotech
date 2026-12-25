@@ -22,7 +22,8 @@ import { PRODUCTS } from './data';
 import { Product, CartItem } from './types';
 import { X } from 'lucide-react';
 
-const CART_STORAGE_KEY = 'md_autotech_cart_v1';
+const CART_STORAGE_KEY = 'md_autotech_cart_v2';
+const LEGACY_CART_STORAGE_KEY = 'md_autotech_cart_v1';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<string>('home');
@@ -30,9 +31,11 @@ export default function App() {
   const [quoteModalProduct, setQuoteModalProduct] = useState<string>('');
   const [quoteModalBusinessType, setQuoteModalBusinessType] = useState<string>('Dealer');
 
-  // User cache: Cart initialized from localStorage
+  // User cache: Cart initialized from localStorage (empty by default)
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
     try {
+      // Clear legacy cached cart that previously auto-added a default product
+      localStorage.removeItem(LEGACY_CART_STORAGE_KEY);
       const saved = localStorage.getItem(CART_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
@@ -165,10 +168,11 @@ export default function App() {
               onOpenQuoteModal={() => handleOpenQuoteModal()}
             />
 
-            {/* B2B Target Audience & Trade Section */}
-            <B2BPartnersSection
+            {/* Featured Product Range Homepage Preview */}
+            <FindYourPart
               setActiveTab={handleTabChange}
-              onOpenQuoteModal={(bType) => handleOpenQuoteModal(undefined, bType)}
+              onSelectProduct={handleSelectProductFromFitment}
+              onOpenQuoteModal={(prodName) => handleOpenQuoteModal(prodName)}
             />
 
             {/* Exploded Suspension Technical Architecture & Overview */}
@@ -177,24 +181,23 @@ export default function App() {
               onOpenQuoteModal={() => handleOpenQuoteModal()}
             />
 
-            {/* Featured Product Range Homepage Preview */}
-            <FindYourPart
+            {/* B2B Target Audience & Trade Section */}
+            <B2BPartnersSection
               setActiveTab={handleTabChange}
-              onSelectProduct={handleSelectProductFromFitment}
-              onOpenQuoteModal={(prodName) => handleOpenQuoteModal(prodName)}
+              onOpenQuoteModal={(bType) => handleOpenQuoteModal(undefined, bType)}
             />
-
-            {/* Brand Logos Infinite Sliding Marquee */}
-            <BrandLogoMarquee />
 
             {/* Corporate Vision & Mission Section */}
             <CorporateVisionMission />
+
+            {/* Brand Logos Infinite Sliding Marquee */}
+            <BrandLogoMarquee />
           </div>
         )}
 
         {/* TAB 2: PRODUCTS CATALOGUE */}
         {activeTab === 'products' && (
-          <div className="max-w-[1440px] mx-auto px-2 sm:px-6 lg:px-8 py-4 sm:py-6">
+          <div className="max-w-[1440px] mx-auto px-2 sm:px-6 lg:px-8 pt-16 sm:pt-20 pb-8">
             <ProductCatalog
               onOpenQuoteModal={(prodName) => handleOpenQuoteModal(prodName)}
               onAddToCart={handleAddToCart}
@@ -205,23 +208,16 @@ export default function App() {
 
         {/* TAB 4: QUALITY ASSURANCE */}
         {activeTab === 'quality' && (
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-6">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 pt-16 sm:pt-20 pb-8">
             <QualityAssurance />
           </div>
         )}
 
-        {/* TAB 5: MANUFACTURING CAPABILITIES */}
-        {activeTab === 'manufacturing' && (
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-6">
-            <ManufacturingCapabilities
-              onOpenQuoteModal={() => handleOpenQuoteModal()}
-            />
-          </div>
-        )}
+        {/* TAB 5: MANUFACTURING CAPABILITIES (Hidden) */}
 
         {/* TAB 6: ABOUT US */}
         {activeTab === 'about' && (
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-6">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 pt-16 sm:pt-20 pb-8">
             <AboutUs />
           </div>
         )}
@@ -234,23 +230,20 @@ export default function App() {
           className="fixed inset-0 z-[100] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 select-none cursor-default"
         >
           <div
-            className="bg-white border border-slate-200/90 max-w-2xl w-full rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shadow-2xl relative cursor-default select-text max-h-[94vh] flex flex-col overflow-hidden"
+            className="bg-white border border-slate-200 max-w-2xl w-full rounded-2xl p-5 sm:p-6 shadow-2xl relative cursor-default select-text max-h-[92vh] flex flex-col overflow-hidden"
           >
-            {/* Close Button - Explicit close action */}
+            {/* Close Button */}
             <button
               onClick={() => setQuoteModalOpen(false)}
-              className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 px-2.5 sm:px-3 py-1 bg-slate-900 hover:bg-slate-800 text-white font-mono font-bold text-[10px] sm:text-xs uppercase tracking-wider rounded-full shadow-md transition-all border border-slate-700 flex items-center gap-1 cursor-pointer z-30 group hover:scale-105"
+              className="absolute top-4 right-4 w-8 h-8 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors flex items-center justify-center cursor-pointer z-30"
               aria-label="Close modal"
-              title="Close quotation"
+              title="Close"
             >
-              <span>CLOSE</span>
-              <X className="w-3.5 h-3.5 text-white group-hover:rotate-90 transition-transform duration-300" />
+              <X className="w-4 h-4" />
             </button>
 
             <div className="overflow-y-auto pr-0.5">
               <QuoteBuilder
-                initialProductName={quoteModalProduct}
-                initialBusinessType={quoteModalBusinessType}
                 cartItems={cartItems}
                 onUpdateCart={setCartItems}
                 onClearCart={handleClearCart}
