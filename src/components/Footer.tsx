@@ -158,6 +158,57 @@ export default function Footer({ activeTab = 'home', setActiveTab, onOpenQuoteMo
                   </a>
                 </div>
               </div>
+
+              {/* Creative Instagram Follow Card */}
+              <a
+                href="https://www.instagram.com/md_autotech_/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative block rounded-2xl p-[1px] bg-[#263448] hover:bg-gradient-to-tr hover:from-[#f09433] hover:via-[#dc2743] hover:to-[#bc1888] transition-all duration-300 hover:-translate-y-0.5 shadow-md"
+              >
+                <div className="relative flex items-center justify-between gap-3 px-4 py-4 rounded-[15px] bg-[#111C2E] group-hover:bg-[#141F33] transition-colors overflow-hidden">
+                  {/* Subtle ambient Instagram tint on hover */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full bg-gradient-to-tr from-[#f09433]/0 via-[#dc2743]/0 to-[#bc1888]/0 group-hover:from-[#f09433]/20 group-hover:via-[#dc2743]/15 group-hover:to-[#bc1888]/20 blur-xl transition-all duration-500"
+                  />
+
+                  <div className="relative flex items-center gap-3.5 min-w-0">
+                    <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] p-[1.5px] shrink-0 shadow-sm group-hover:scale-105 group-hover:rotate-3 transition-transform duration-300">
+                      <div className="w-full h-full rounded-[10px] bg-[#0B1322] group-hover:bg-transparent flex items-center justify-center transition-colors duration-300">
+                        <svg
+                          className="w-5 h-5 text-white"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                          <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                        </svg>
+                      </div>
+                    </div>
+
+                    <div className="min-w-0">
+                      <span className="text-[11px] font-medium text-slate-400 block">
+                        Follow on Instagram
+                      </span>
+                      <span className="text-sm sm:text-base font-bold text-white tracking-tight truncate block">
+                        @md_autotech_
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="relative flex items-center gap-1 text-xs font-bold text-white bg-white/10 group-hover:bg-gradient-to-r group-hover:from-[#e6683c] group-hover:to-[#bc1888] px-3 py-1.5 rounded-full border border-white/15 group-hover:border-transparent transition-all duration-300 shrink-0">
+                    <span>Follow</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  </div>
+                </div>
+              </a>
             </div>
           </div>
 

@@ -259,19 +259,6 @@ ${itemsList}
 
   return (
     <div className="w-full bg-white select-text font-sans" id="quick-quote-form">
-      {/* Header */}
-      <div className="border-b border-slate-200 pb-3 mb-4 pr-10 flex items-baseline justify-between gap-3">
-        <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
-          Wholesale Quote
-        </h2>
-        {!submitted && items.length > 0 && (
-          <span className="text-xs font-medium text-slate-600 tabular-nums">
-            {items.length} {items.length === 1 ? 'item' : 'items'} ·{' '}
-            <strong className="text-slate-900 font-semibold">{totalUnits} pcs</strong>
-          </span>
-        )}
-      </div>
-
       {submitted ? (
         <div className="py-4 px-2 sm:px-4 text-center max-w-lg mx-auto space-y-4">
           <div className="w-10 h-10 bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center rounded-full mx-auto">
@@ -291,7 +278,7 @@ ${itemsList}
           </div>
 
           {/* Clean order summary */}
-          <div className="text-left bg-white border border-slate-200 rounded-xl max-h-40 overflow-y-auto divide-y divide-slate-100 text-xs">
+          <div className="text-left bg-white border border-slate-200 rounded-xl max-h-40 overflow-y-auto scroll-smooth overscroll-contain [-webkit-overflow-scrolling:touch] divide-y divide-slate-100 text-xs">
             {items.map((item, idx) => {
               const prod = PRODUCTS.find((p) => p.id === item.productId);
               if (!prod) return null;
@@ -379,7 +366,7 @@ ${itemsList}
                 </p>
               </div>
             ) : (
-              <div className="border border-slate-200 rounded-xl divide-y divide-slate-200 max-h-[196px] overflow-y-auto bg-white">
+              <div className="border border-slate-200 rounded-xl divide-y divide-slate-200 max-h-[196px] overflow-y-auto scroll-smooth overscroll-contain [-webkit-overflow-scrolling:touch] bg-white">
                 {items.map((item, index) => {
                   const prodObj = PRODUCTS.find((p) => p.id === item.productId) || PRODUCTS[0];
                   return (
@@ -493,7 +480,7 @@ ${itemsList}
                     />
                   </div>
 
-                  <div className="max-h-[195px] overflow-y-auto pr-0.5">
+                  <div className="max-h-[210px] overflow-y-auto scroll-smooth overscroll-contain [-webkit-overflow-scrolling:touch] pr-1 will-change-scroll [transform:translateZ(0)]">
                     {availableProductsToAdd.length === 0 ? (
                       <div className="py-4 px-3 bg-white border border-slate-200 rounded-lg text-center text-xs text-slate-600">
                         No matching products found.
@@ -512,7 +499,6 @@ ${itemsList}
                               <img
                                 src={p.imageUrl}
                                 alt={p.name}
-                                loading="lazy"
                                 decoding="async"
                                 className="max-h-full max-w-full object-contain"
                               />

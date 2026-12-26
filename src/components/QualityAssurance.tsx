@@ -33,13 +33,21 @@ export default function QualityAssurance() {
                     ISO 9001:2015 Certified
                   </span>
 
-                  {/* Large Seal Image Container */}
-                  <div className="py-6 px-4 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-center group-hover:bg-red-50/30 transition-colors">
-                    <img
-                      src="/iso.webp"
-                      alt="ISO 9001:2015 Quality Management System Official Seal"
-                      className="h-32 sm:h-36 w-auto object-contain drop-shadow-md group-hover:scale-105 transition-transform duration-300"
-                    />
+                  {/* Large Seal Image Container — Only the round seal flips */}
+                  <div className="py-6 px-4 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-center [perspective:800px]">
+                    <div className="relative h-32 w-32 sm:h-36 sm:w-36 transition-transform duration-700 ease-out [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)] will-change-transform">
+                      <img
+                        src="/iso.webp"
+                        alt="ISO 9001:2015 Quality Management System Official Seal"
+                        className="absolute inset-0 h-full w-full object-contain drop-shadow-md [backface-visibility:hidden]"
+                      />
+                      <img
+                        src="/iso.webp"
+                        alt=""
+                        aria-hidden="true"
+                        className="absolute inset-0 h-full w-full object-contain drop-shadow-md [transform:rotateY(180deg)] [backface-visibility:hidden]"
+                      />
+                    </div>
                   </div>
 
                   <div>
@@ -60,13 +68,21 @@ export default function QualityAssurance() {
                     IATF 16949:2016 Compliant
                   </span>
 
-                  {/* Large Seal Image Container */}
-                  <div className="py-6 px-4 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-center group-hover:bg-red-50/30 transition-colors">
-                    <img
-                      src="/iatf.webp"
-                      alt="IATF 16949 Automotive Quality Management System Official Seal"
-                      className="h-32 sm:h-36 w-auto object-contain drop-shadow-md group-hover:scale-105 transition-transform duration-300"
-                    />
+                  {/* Large Seal Image Container — Only the round seal flips */}
+                  <div className="py-6 px-4 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-center [perspective:800px]">
+                    <div className="relative h-32 w-32 sm:h-36 sm:w-36 transition-transform duration-700 ease-out [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)] will-change-transform">
+                      <img
+                        src="/iatf.webp"
+                        alt="IATF 16949 Automotive Quality Management System Official Seal"
+                        className="absolute inset-0 h-full w-full object-contain drop-shadow-md [backface-visibility:hidden]"
+                      />
+                      <img
+                        src="/iatf.webp"
+                        alt=""
+                        aria-hidden="true"
+                        className="absolute inset-0 h-full w-full object-contain drop-shadow-md [transform:rotateY(180deg)] [backface-visibility:hidden]"
+                      />
+                    </div>
                   </div>
 
                   <div>

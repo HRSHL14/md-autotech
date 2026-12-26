@@ -14,20 +14,29 @@ interface ProductCatalogProps {
   onOpenQuoteModal: (productName?: string) => void;
   targetProductId?: string | null;
   onAddToCart?: (productId: string, quantity?: number) => void;
+  onSetCartQuantity?: (productId: string, quantity: number) => void;
   cartItems?: CartItem[];
 }
 
-export default function ProductCatalog({ onOpenQuoteModal, onAddToCart, cartItems }: ProductCatalogProps) {
+export default function ProductCatalog({ onOpenQuoteModal, onAddToCart, onSetCartQuantity, cartItems }: ProductCatalogProps) {
   const [selectedBrand, setSelectedBrand] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [mobileFilterOpen, setMobileFilterOpen] = useState<boolean>(false);
   const [previewProduct, setPreviewProduct] = useState<Product | null>(null);
-  const [previewQty, setPreviewQty] = useState<number>(50);
+  const [loadedImages, setLoadedImages] = useState<Record<string, boolean>>({});
+
+  const markImageLoaded = (id: string) => {
+    setLoadedImages((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
+  };
 
   const openPreview = (prod: Product) => {
     setPreviewProduct(prod);
-    setPreviewQty(50);
   };
+
+  const previewCartItem = previewProduct
+    ? cartItems?.find((item) => item.productId === previewProduct.id)
+    : undefined;
+  const previewQty = previewCartItem ? previewCartItem.quantity : 0;
   
   const brands = ['All', 'Hero', 'Honda', 'Bajaj', 'TVS', 'Yamaha'];
 
@@ -201,10 +210,20 @@ export default function ProductCatalog({ onOpenQuoteModal, onAddToCart, cartItem
                         onClick={() => openPreview(prod)}
                         className="aspect-[934/1250] sm:aspect-[934/1400] w-full bg-slate-50 border border-slate-200/90 rounded-lg sm:rounded-2xl mb-1.5 sm:mb-3 flex items-center justify-center relative overflow-hidden shadow-inner cursor-pointer"
                       >
+                        {!loadedImages[prod.id] && (
+                          <div
+                            aria-hidden="true"
+                            className="absolute inset-0 bg-slate-200/75 animate-pulse"
+                          />
+                        )}
                         <img
                           src={prod.imageUrl}
                           alt={prod.name}
-                          className="w-full h-full object-contain scale-120 sm:scale-105 group-hover:scale-125 sm:group-hover:scale-110 transition-transform duration-300 drop-shadow-sm"
+                          onLoad={() => markImageLoaded(prod.id)}
+                          onError={() => markImageLoaded(prod.id)}
+                          className={`w-full h-full object-contain scale-120 sm:scale-105 group-hover:scale-125 sm:group-hover:scale-110 transition-all duration-300 drop-shadow-sm ${
+                            loadedImages[prod.id] ? 'opacity-100' : 'opacity-0'
+                          }`}
                           loading="lazy"
                         />
                         <span
@@ -414,15 +433,20 @@ export default function ProductCatalog({ onOpenQuoteModal, onAddToCart, cartItem
                   </div>
 
                   <div className="flex flex-row items-center gap-2 sm:gap-2.5">
-                    {/* Quantity Stepper (Multiples of 50) */}
+                    {/* Live-Synced Quantity Stepper (Multiples of 50, synced instantly with cart & Wholesale Quote) */}
                     <div className="flex items-center justify-between bg-white border border-slate-300 rounded-lg overflow-hidden h-10 sm:h-11 shrink-0">
                       <button
                         type="button"
-                        disabled={previewQty <= 50}
-                        onClick={() => setPreviewQty((q) => Math.max(50, q - 50))}
+                        disabled={previewQty <= 0}
+                        onClick={() => {
+                          const next = Math.max(0, previewQty - 50);
+                          if (onSetCartQuantity) {
+                            onSetCartQuantity(previewProduct.id, next);
+                          }
+                        }}
                         className="w-9 sm:w-11 h-full text-slate-700 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center border-r border-slate-200 transition-colors"
                         aria-label="Decrease quantity by 50"
-                        title="Decrease by 50"
+                        title={previewQty <= 0 ? 'Not in cart' : previewQty === 50 ? 'Remove from cart' : 'Decrease by 50'}
                       >
                         <Minus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       </button>
@@ -433,29 +457,55 @@ export default function ProductCatalog({ onOpenQuoteModal, onAddToCart, cartItem
 
                       <button
                         type="button"
-                        onClick={() => setPreviewQty((q) => q + 50)}
+                        onClick={() => {
+                          const next = previewQty + 50;
+                          if (onSetCartQuantity) {
+                            onSetCartQuantity(previewProduct.id, next);
+                          } else if (onAddToCart) {
+                            onAddToCart(previewProduct.id, 50);
+                          }
+                        }}
                         className="w-9 sm:w-11 h-full text-slate-700 hover:bg-slate-100 cursor-pointer flex items-center justify-center border-l border-slate-200 transition-colors"
                         aria-label="Increase quantity by 50"
-                        title="Increase by 50"
+                        title="Add 50 pcs"
                       >
                         <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       </button>
                     </div>
 
-                    {onAddToCart && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onAddToCart(previewProduct.id, previewQty);
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (previewQty === 0) {
+                          if (onSetCartQuantity) {
+                            onSetCartQuantity(previewProduct.id, 50);
+                          } else if (onAddToCart) {
+                            onAddToCart(previewProduct.id, 50);
+                          }
+                        } else {
                           setPreviewProduct(null);
-                        }}
-                        className="flex-1 cursor-pointer h-10 sm:h-11 px-3 sm:px-4 bg-red-600 hover:bg-red-700 text-white font-semibold text-xs sm:text-sm rounded-lg transition-colors flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
-                      >
-                        <ShoppingCart className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                        <span className="sm:hidden">Add {previewQty}</span>
-                        <span className="hidden sm:inline">Add {previewQty} pcs to quote</span>
-                      </button>
-                    )}
+                          onOpenQuoteModal(previewProduct.name);
+                        }
+                      }}
+                      className={`flex-1 cursor-pointer h-10 sm:h-11 px-3 sm:px-4 font-semibold text-xs sm:text-sm rounded-lg transition-colors flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap ${
+                        previewQty > 0
+                          ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                          : 'bg-red-600 hover:bg-red-700 text-white'
+                      }`}
+                    >
+                      <ShoppingCart className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                      {previewQty > 0 ? (
+                        <>
+                          <span className="sm:hidden">Open Quote</span>
+                          <span className="hidden sm:inline">Open Wholesale Quote</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="sm:hidden">Add 50</span>
+                          <span className="hidden sm:inline">Add 50 pcs to quote</span>
+                        </>
+                      )}
+                    </button>
                   </div>
                 </div>
               </div>
